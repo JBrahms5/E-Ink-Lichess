@@ -284,8 +284,12 @@ function tap(sq){
   if(isSide(p,pos.turn)){sel=sq;legalMoves=genLegalMoves(pos);render();return;}
   const[sr,sc]=sqToRC(sel),mt=legalMoves.filter(m=>m.r1===sr&&m.c1===sc&&m.r2===r&&m.c2===c);
   if(!mt.length){sel=null;render();return;}
-  let uci=sel+sq;const exp=puzzle.solution[step];if(mt.length>1)uci+=(exp.length===5&&uci===exp.slice(0,4))?exp[4]:'q';sel=null;
-  if(uci===exp){
+  let uci=sel+sq;const exp = puzzle.solution[step];
+if (exp.length === 5 && uci.slice(0, 4) === exp.slice(0, 4)) uci = exp;
+sel = null;
+const nxt=applyMoveRaw(pos,m),altMate=inCheck(nxt,nxt.turn)&&genLegalMoves(nxt).length===0;
+if(altMate)puzzle.solution=puzzle.solution.slice(0,step).concat([uci]);
+if(uci===exp||altMate){
     applyUCI(uci);step++;pushFrame(uci.toUpperCase());
     if(step>=puzzle.solution.length){
       document.getElementById('stepBtn').style.display='none';render();
