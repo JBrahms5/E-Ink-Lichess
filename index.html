@@ -293,7 +293,7 @@ function render(){
       const key=(p||'')+'_'+pcPx;
       if(prevCells[idx]!==key){
         prevCells[idx]=key;
-        td.innerHTML=p?`<svg viewBox="0 0 45 45" style="width:${pcPx}px;height:${pcPx}px;">${SVG_LICHESS[p]}</svg>`:'';
+        td.innerHTML=p?`<svg viewBox="0 0 45 45" style="width:${pcPx}px;height:${pcPx}px;">${SVG_INNER[p]}</svg>`:'';
       }
     }
   }
