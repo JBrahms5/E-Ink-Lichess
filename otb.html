@@ -39,6 +39,12 @@ button, select {
   margin: 1px;
   touch-action: manipulation;
 }
+.scrub {
+  min-width: 54px;
+  padding-left: 16px;
+  padding-right: 16px;
+  font-size: 15px;
+}
 button:active{background:#000;color:#fff}
 .modal{display:none;margin:6px auto;max-width:420px;border:2px solid #000;padding:10px;background:#fff;text-align:left}
 .modal p{font-size:14px;margin-bottom:6px}
@@ -53,8 +59,8 @@ button:active{background:#000;color:#fff}
 <table id="board"></table>
 <div class="controls">
   <div>
-    <button onclick="scrub(-1)">&lt;</button>
-    <button onclick="scrub(1)">&gt;</button>
+    <button class="scrub" onclick="scrub(-1)">&lt;</button>
+    <button class="scrub" onclick="scrub(1)">&gt;</button>
     <button onclick="undoMove()">Undo</button>
     <select id="tcSel" onchange="setTC()">
       <option value="none" selected>No Clock</option>
