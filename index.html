@@ -264,12 +264,39 @@ function toggleRated(){ratedMode=!ratedMode;localStorage.setItem('li_rated',rate
 function onFilterChange(){setCache([]);loadPuzzle();}
 
 async function refreshElo(sd){try{const res=await fetch('https://lichess.org/api/account',{headers:{'Authorization':'Bearer '+token}});if(!res.ok)return;const a=await res.json();const ne=a.perfs&&a.perfs.puzzle?a.perfs.puzzle.rating:null;if(ne!==null){let l=`Elo: ${ne}`;if(sd&&userElo!==null){const d=ne-userElo;l+=` (${d>=0?'+':''}${d})`;}userElo=ne;document.getElementById('ratingBar').textContent=l;}}catch(e){}}
-function render(){
-  sizeBoard();const tbl=document.getElementById('board');let dm={};
-  if(sel){const[sr,sc]=sqToRC(sel);legalMoves.filter(m=>m.r1===sr&&m.c1===sc).forEach(m=>{dm[rcToSq(m.r2,m.c2)]=true;});}
-  const ts=`width:${sqPx}px;height:${sqPx}px;`;let h='';
-  for(let i=0;i<8;i++){const r=flip?7-i:i;h+='<tr>';for(let j=0;j<8;j++){const c=flip?7-j:j,sq=rcToSq(r,c);let cls=((r+c)%2===1)?'d':'l';if(sel===sq)cls+=' sel';if(lastMove&&(lastMove[0]===sq||lastMove[1]===sq))cls+=' last';const p=pos.b[r][c];if(dm[sq])cls+=p?' cap':' dot';const sh=p?`<svg viewBox="0 0 45 45" style="width:${pcPx}px;height:${pcPx}px;">${SVG_INNER[p]}</svg>`:'';h+=`<td class="${cls}" style="${ts}" onclick="tap('${sq}')">${sh}</td>`;}h+='</tr>';}
+let cells=[],prevCells=Array(64).fill('');
+function initBoardDOM(){
+  const tbl=document.getElementById('board');
+  if(cells.length===64)return;
+  let h='';
+  for(let r=0;r<8;r++){h+='<tr>';for(let c=0;c<8;c++)h+='<td id="c'+(r*8+c)+'"></td>';h+='</tr>';}
   tbl.innerHTML=h;
+  for(let i=0;i<64;i++)cells[i]=document.getElementById('c'+i);
+}
+function render(){
+  sizeBoard();initBoardDOM();
+  const cur=timeline[viewIdx],curLM=cur?cur.lm:null,isAct=(viewIdx===activeIdx());
+  let dm={};
+  if(sel&&isAct)legalMoves.filter(m=>rcToSq(m.r1,m.c1)===sel).forEach(m=>{dm[rcToSq(m.r2,m.c2)]=true;});
+  for(let i=0;i<8;i++){
+    const r=flip?7-i:i;
+    for(let j=0;j<8;j++){
+      const c=flip?7-j:j,idx=i*8+j,td=cells[idx],sq=rcToSq(r,c);
+      let cls=((r+c)%2===1)?'d':'l';
+      if(sel===sq)cls+=' sel';
+      if(curLM&&(curLM[0]===sq||curLM[1]===sq))cls+=' last';
+      const p=pos.b[r][c];
+      if(dm[sq])cls+=p?' cap':' dot';
+      if(td.className!==cls)td.className=cls;
+      if(td.style.width!==sqPx+'px'){td.style.width=sqPx+'px';td.style.height=sqPx+'px';}
+      td.onclick=function(){tap(sq);};
+      const key=(p||'')+'_'+pcPx;
+      if(prevCells[idx]!==key){
+        prevCells[idx]=key;
+        td.innerHTML=p?`<svg viewBox="0 0 45 45" style="width:${pcPx}px;height:${pcPx}px;">${SVG_P[p]}</svg>`:'';
+      }
+    }
+  }
 }
 function activeIdx(){return puzStartIdx+step;}
 function pushFrame(san){timeline.length=activeIdx();timeline.push({fen:toFEN(pos),lm:lastMove?lastMove.slice():null,san});viewIdx=timeline.length-1;}
