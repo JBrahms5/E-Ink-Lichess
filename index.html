@@ -29,6 +29,12 @@ button, select {
   margin: 1px;
   touch-action: manipulation;
 }
+.scrub {
+  min-width: 54px;
+  padding-left: 16px;
+  padding-right: 16px;
+  font-size: 15px;
+}
 .primary{background:#000;color:#fff;width:100%;padding:12px;font-size:16px;margin:6px 0}
 #meta{font-size:12px;margin-bottom:2px}
 #status{font-size:14px;font-weight:bold;margin:2px 0 4px 0;min-height:18px}
@@ -83,8 +89,8 @@ window.onerror=function(m,s,l){var b=document.getElementById('errBox');if(b){b.s
       <select id="diff" onchange="onFilterChange()">
         <option value="easiest">Easiest</option><option value="easier">Easier</option><option value="normal" selected>Normal</option><option value="harder">Harder</option><option value="hardest">Hardest</option>
       </select>
-      <button onclick="scrub(-1)" title="Previous Half-Move">&lt;</button>
-      <button onclick="scrub(1)" title="Next Half-Move">&gt;</button>
+      <button class="scrub" onclick="scrub(-1)">&lt;</button>
+      <button class="scrub" onclick="scrub(1)">&gt;</button>
     </div>
     <div>
       <button onclick="loadPuzzle()">Next</button>
