@@ -311,12 +311,11 @@ function render(){
 function activeIdx(){return puzStartIdx+step;}
 function pushFrame(san){timeline.length=activeIdx();timeline.push({fen:toFEN(pos),lm:lastMove?lastMove.slice():null,san});viewIdx=timeline.length-1;}
 function scrub(delta){
-  const maxIdx=done?timeline.length-1:activeIdx(),next=viewIdx+delta;
-  if(next<0||next>maxIdx)return;
+  const next=viewIdx+delta;
+  if(!timeline.length||next<0||next>activeIdx())return;
   viewIdx=next;sel=null;
-  pos=parseFEN(timeline[viewIdx].fen);
-  legalMoves=(viewIdx===activeIdx()&&!done)?genLegalMoves(pos):[];
-  updateAll();
+  const fr=timeline[viewIdx];pos=parseFEN(fr.fen);lastMove=fr.lm?fr.lm.slice():null;
+  render();setStatus(viewIdx===activeIdx()?`Active position (${pos.turn==='w'?'White':'Black'} to move)`:`Review: ${fr.san} (ply ${viewIdx}/${activeIdx()})`);
 }
 function tap(sq){
   if(!puzzle||step>=puzzle.solution.length)return;
@@ -330,7 +329,7 @@ function tap(sq){
   let uci=sel+sq;const exp = puzzle.solution[step];
 if (exp.length === 5 && uci.slice(0, 4) === exp.slice(0, 4)) uci = exp;
 sel = null;
-const nxt=applyMoveRaw(pos,m),altMate=inCheck(nxt,nxt.turn)&&genLegalMoves(nxt).length===0;
+const nxt=applyMoveRaw(pos,m[0]),altMate=inCheck(nxt,nxt.turn)&&genLegalMoves(nxt).length===0;
 if(altMate)puzzle.solution=puzzle.solution.slice(0,step).concat([uci]);
 if(uci===exp||altMate){
     applyUCI(uci);step++;pushFrame(uci.toUpperCase());
