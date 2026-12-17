@@ -311,12 +311,12 @@ function render(){
 function activeIdx(){return puzStartIdx+step;}
 function pushFrame(san){timeline.length=activeIdx();timeline.push({fen:toFEN(pos),lm:lastMove?lastMove.slice():null,san});viewIdx=timeline.length-1;}
 function scrub(delta){
-  if(!puzzle||!timeline.length)return;
-  const maxAllowed=activeIdx(),next=viewIdx+delta;
-  if(next<0||next>maxAllowed)return;
-  viewIdx=next;sel=null;const fr=timeline[viewIdx];pos=parseFEN(fr.fen);lastMove=fr.lm?fr.lm.slice():null;render();
-  if(viewIdx===maxAllowed)setStatus(step>=puzzle.solution.length?'End of solution.':`Your turn (${pos.turn==='w'?'White':'Black'})`);
-  else{const mvNum=Math.ceil(viewIdx/2);setStatus(viewIdx===0?`Game start (ply 0/${maxAllowed})`:`Move ${mvNum}${viewIdx%2===1?'.':'...'} ${fr.san} (ply ${viewIdx}/${maxAllowed})`);}
+  const maxIdx=maxAllowedIdx(),next=viewIdx+delta;
+  if(next<0||next>maxIdx)return;
+  viewIdx=next;sel=null;
+  pos=parseFEN(timeline[viewIdx].fen);
+  if(viewIdx===activeIdx())legalMoves=genLegalMoves(pos);
+  updateAll();
 }
 function tap(sq){
   if(!puzzle||step>=puzzle.solution.length)return;
