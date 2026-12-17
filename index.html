@@ -93,7 +93,7 @@ window.onerror=function(m,s,l){var b=document.getElementById('errBox');if(b){b.s
       <button class="scrub" onclick="scrub(1)">&gt;</button>
     </div>
     <div>
-      <button onclick="loadPuzzle()">Next</button>
+      <button id="nextBtn" style="display:none" onclick="loadPuzzle()">Next</button>
       <button onclick="hint()">Hint</button>
       <button id="stepBtn" onclick="stepSolution()">Step Answer</button>
       <button id="ratedBtn" onclick="toggleRated()">Rated: On</button>
@@ -333,35 +333,49 @@ const nxt=applyMoveRaw(pos,m[0]),altMate=inCheck(nxt,nxt.turn)&&genLegalMoves(nx
 if(altMate)puzzle.solution=puzzle.solution.slice(0,step).concat([uci]);
 if(uci===exp||altMate){
     applyUCI(uci);step++;pushFrame(uci.toUpperCase());
-    if(step>=puzzle.solution.length){
-      document.getElementById('stepBtn').style.display='none';render();
+        if(step>=puzzle.solution.length){
+      document.getElementById('stepBtn').style.display='none';
+      document.getElementById('nextBtn').style.display='inline-block';
+      render();
       const isUnrated=!ratedMode||hintUsed||stepUsed;
       if(failed)setStatus('Solved (with retry).');
       else if(stepUsed)setStatus('Completed via Step Answer (unrated).');
       else if(hintUsed)setStatus('Solved (unrated - hint used).');
       else if(!ratedMode)setStatus('Solved (unrated mode).');
       else setStatus('Solved! Updating Elo...');
-      if(!failed&&!stepUsed)recordResult(puzzle.id,true,!isUnrated);
+      if(!failed&&!stepUsed&&!hintUsed)recordResult(puzzle.id,true,ratedMode);
     }else{const rep=puzzle.solution[step];applyUCI(rep);step++;pushFrame(rep.toUpperCase());render();setStatus('Best move! Keep going...');}
   }else{
-    if(!failed){failed=true;const penalize=ratedMode&&!hintUsed&&!stepUsed;recordResult(puzzle.id,false,penalize);setStatus(penalize?'Wrong move! Elo dropped. Try again or Step Answer.':'Wrong move (unrated). Try again or Step Answer.');}
-    else setStatus('Wrong move. Try again or Step Answer.');
+    if(!failed){failed=true;const penalize=ratedMode&&!hintUsed&&!stepUsed;recordResult(puzzle.id,false,penalize);setStatus(penalize?'Wrong move! Elo dropped. Retry or use Step Answer.':'Wrong move (unrated). Retry or use Step Answer.');}
+    else setStatus('Wrong move. Retry or use Step Answer.');
     render();
   }
 }
-function hint(){if(!puzzle||step>=puzzle.solution.length)return;if(viewIdx!==activeIdx()){viewIdx=activeIdx();const fr=timeline[viewIdx];pos=parseFEN(fr.fen);lastMove=fr.lm?fr.lm.slice():null;}hintUsed=true;sel=puzzle.solution[step].slice(0,2);legalMoves=genLegalMoves(pos);render();setStatus('Hint (unrated): move piece on '+sel.toUpperCase());}
+function hint(){
+  if(!puzzle||step>=puzzle.solution.length)return;
+  if(viewIdx!==activeIdx()){viewIdx=activeIdx();const fr=timeline[viewIdx];pos=parseFEN(fr.fen);lastMove=fr.lm?fr.lm.slice():null;}
+  if(!hintUsed&&!stepUsed&&!failed)recordResult(puzzle.id,false,false);
+  hintUsed=true;sel=puzzle.solution[step].slice(0,2);legalMoves=genLegalMoves(pos);render();
+  setStatus('Hint (unrated): move piece on '+sel.toUpperCase());
+}
 function stepSolution(){
   if(!puzzle||step>=puzzle.solution.length)return;
   if(viewIdx!==activeIdx()){viewIdx=activeIdx();const fr=timeline[viewIdx];pos=parseFEN(fr.fen);lastMove=fr.lm?fr.lm.slice():null;}
+  if(!stepUsed&&!hintUsed&&!failed)recordResult(puzzle.id,false,false);
   stepUsed=true;const m=puzzle.solution[step];applyUCI(m);step++;pushFrame(m.toUpperCase());sel=null;render();
   const tot=puzzle.solution.length;
-  if(step>=tot){document.getElementById('stepBtn').style.display='none';setStatus(`Step ${step}/${tot}: ${m.toUpperCase()} (End - unrated)`);}
-  else setStatus(`Step ${step}/${tot} (unrated): ${m.toUpperCase()} - Tap for ${(step%2===0)?'your move':'reply'}`);
+  if(step>=tot){
+    document.getElementById('stepBtn').style.display='none';
+    document.getElementById('nextBtn').style.display='inline-block';
+    setStatus(`Step ${step}/${tot}: ${m.toUpperCase()} (End - unrated)`);
+  }else setStatus(`Step ${step}/${tot} (unrated): ${m.toUpperCase()} - Tap for ${(step%2===0)?'your move':'reply'}`);
 }
 function startPuzzleObj(po,off){
   puzzle=po;timeline=buildTimeline(po.pgn,po.initialPly,po.fen);puzStartIdx=timeline.length-1;viewIdx=puzStartIdx;
   const fr=timeline[viewIdx];pos=parseFEN(fr.fen);lastMove=fr.lm?fr.lm.slice():null;flip=(pos.turn==='b');
-  document.getElementById('stepBtn').style.display='inline-block';updateMeta();
+  document.getElementById('stepBtn').style.display='inline-block';
+  document.getElementById('nextBtn').style.display='none';
+  updateMeta();
   setStatus(`Your turn (${pos.turn==='w'?'White':'Black'})${off?' [Offline]':''}${ratedMode?'':' [Unrated]'}`);render();
 }
 function extractPuzzle(item){
@@ -372,30 +386,30 @@ function extractPuzzle(item){
   if(!fen)return null;
   return{id:p.id,rating:p.rating||0,fen,solution:p.solution,themes:p.themes||[],pgn,initialPly:ip};
 }
+let lastPuzzleId='';
 async function loadPuzzle(){
-  if(isBusy)return;sel=null;lastMove=null;step=0;failed=false;hintUsed=false;stepUsed=false;document.getElementById('stepBtn').style.display='inline-block';
-  setStatus('Fetching puzzle...');const diff=document.getElementById('diff').value,th=document.getElementById('theme').value;
-  let url=`https://lichess.org/api/puzzle/next?difficulty=${diff}`;if(th&&th!=='mix')url+=`&angle=${encodeURIComponent(th)}`;
+  if(isBusy)return;sel=null;lastMove=null;step=0;failed=false;hintUsed=false;stepUsed=false;
+  document.getElementById('stepBtn').style.display='inline-block';
+  document.getElementById('nextBtn').style.display='none';
+  setStatus('Fetching puzzle...');const diff=document.getElementById('diff').value,th=document.getElementById('theme').value||'mix';
+  let url=`https://lichess.org{diff}`;if(th&&th!=='mix')url+=`&angle=${encodeURIComponent(th)}`;
   isBusy=true;
-  try{const res=await fetch(url,{headers:{'Authorization':'Bearer '+token}});if(res.status===429)throw new Error('HTTP 429 (Rate limit)');if(!res.ok)throw new Error('HTTP '+res.status);const po=extractPuzzle(await res.json());if(!po)throw new Error('Missing puzzle FEN/PGN');startPuzzleObj(po,false);if(getOutbox().length>0)setTimeout(flushOutbox,1500);}
-  catch(e){const c=getCache();if(c.length>0){const np=c.shift();setCache(c);startPuzzleObj(np,true);}else setStatus(e.message);}
-  isBusy=false;
-}
-async function addCacheBatch(){
-  if(isBusy)return;let cache=getCache();if(cache.length>=MAX_CACHE){setStatus('Cache is full (300 puzzles).');return;}
-  isBusy=true;const th=document.getElementById('theme').value||'mix',need=Math.min(50,MAX_CACHE-cache.length);setStatus(`Downloading ${need} puzzles...`);
   try{
-    const res=await fetch(`https://lichess.org/api/puzzle/batch/${encodeURIComponent(th)}?nb=${need}`,{headers:{'Authorization':'Bearer '+token}});
-    if(res.status===429){setStatus('HTTP 429: Rate limited. Wait before caching.');isBusy=false;return;}
-    if(!res.ok){setStatus('Cache HTTP '+res.status);isBusy=false;return;}
-    const raw=await res.text();let list=[];
-    try{const parsed=JSON.parse(raw);list=Array.isArray(parsed.puzzles)?parsed.puzzles:(Array.isArray(parsed)?parsed:[]);}
-    catch(je){const lines=raw.trim().split('\n');for(let i=0;i<lines.length;i++)if(lines[i].trim())try{list.push(JSON.parse(lines[i]));}catch(e2){}}
-    if(!list.length){setStatus('Empty batch: '+raw.slice(0,90));isBusy=false;return;}
-    const seen={};for(let i=0;i<cache.length;i++)seen[cache[i].id]=true;let added=0;
-    for(let i=0;i<list.length;i++){const po=extractPuzzle(list[i]);if(po&&!seen[po.id]){cache.push(po);seen[po.id]=true;added++;}}
-    setCache(cache);setStatus(`Added ${added} puzzles (${cache.length}/${MAX_CACHE} cached).`);
-  }catch(e){setStatus('Cache error: '+e.message);}
+    const res=await fetch(url,{headers:{'Authorization':'Bearer '+token}});
+    if(res.status===429)throw new Error('HTTP 429 (Rate limit)');
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    let po=extractPuzzle(await res.json());
+    if(!po)throw new Error('Missing puzzle FEN/PGN');
+    if(po.id===lastPuzzleId){
+      const bRes=await fetch(`https://lichess.org{encodeURIComponent(th)}?nb=2`,{headers:{'Authorization':'Bearer '+token}});
+      if(bRes.ok){const bd=await bRes.json();const arr=Array.isArray(bd.puzzles)?bd.puzzles:[];for(let i=0;i<arr.length;i++){const alt=extractPuzzle(arr[i]);if(alt&&alt.id!==lastPuzzleId){po=alt;break;}}}
+    }
+    lastPuzzleId=po.id;startPuzzleObj(po,false);if(getOutbox().length>0)setTimeout(flushOutbox,1500);
+  }catch(e){
+    const c=getCache();
+    if(c.length>0){const np=c.shift();setCache(c);lastPuzzleId=np.id;startPuzzleObj(np,true);}
+    else{document.getElementById('nextBtn').style.display='inline-block';setStatus(e.message);}
+  }
   isBusy=false;
 }
 async function recordResult(id,win,ir){
