@@ -392,7 +392,7 @@ async function loadPuzzle(){
   document.getElementById('stepBtn').style.display='inline-block';
   document.getElementById('nextBtn').style.display='none';
   setStatus('Fetching puzzle...');const diff=document.getElementById('diff').value,th=document.getElementById('theme').value||'mix';
-  let url=`https://lichess.org{diff}`;if(th&&th!=='mix')url+=`&angle=${encodeURIComponent(th)}`;
+   let url='https://'+'lichess.org/api/puzzle/next?difficulty='+diff;if(th&&th!=='mix')url+='&angle='+encodeURIComponent(th);
   isBusy=true;
   try{
     const res=await fetch(url,{headers:{'Authorization':'Bearer '+token}});
@@ -401,7 +401,7 @@ async function loadPuzzle(){
     let po=extractPuzzle(await res.json());
     if(!po)throw new Error('Missing puzzle FEN/PGN');
     if(po.id===lastPuzzleId){
-      const bRes=await fetch(`https://lichess.org{encodeURIComponent(th)}?nb=2`,{headers:{'Authorization':'Bearer '+token}});
+            const bRes=await fetch('https://'+'lichess.org/api/puzzle/batch/'+encodeURIComponent(th)+'?nb=2',{headers:{'Authorization':'Bearer '+token}});
       if(bRes.ok){const bd=await bRes.json();const arr=Array.isArray(bd.puzzles)?bd.puzzles:[];for(let i=0;i<arr.length;i++){const alt=extractPuzzle(arr[i]);if(alt&&alt.id!==lastPuzzleId){po=alt;break;}}}
     }
     lastPuzzleId=po.id;startPuzzleObj(po,false);if(getOutbox().length>0)setTimeout(flushOutbox,1500);
