@@ -319,21 +319,24 @@ function scrub(delta){
 }
 function tap(sq){
   if(!puzzle||step>=puzzle.solution.length)return;
-  if(viewIdx!==activeIdx()){viewIdx=activeIdx();const fr=timeline[viewIdx];pos=parseFEN(fr.fen);lastMove=fr.lm?fr.lm.slice():null;sel=null;render();setStatus(`Returned to puzzle (${pos.turn==='w'?'White':'Black'}).`);return;}
+  if(viewIdx!==activeIdx()){
+    viewIdx=activeIdx();const fr=timeline[viewIdx];pos=parseFEN(fr.fen);lastMove=fr.lm?fr.lm.slice():null;sel=null;
+    render();setStatus(`Returned to puzzle (${pos.turn==='w'?'White':'Black'}).`);return;
+  }
   const[r,c]=sqToRC(sq),p=pos.b[r][c];
   if(!sel){if(isSide(p,pos.turn)){sel=sq;legalMoves=genLegalMoves(pos);render();}return;}
   if(sel===sq){sel=null;render();return;}
   if(isSide(p,pos.turn)){sel=sq;legalMoves=genLegalMoves(pos);render();return;}
   const[sr,sc]=sqToRC(sel),mt=legalMoves.filter(m=>m.r1===sr&&m.c1===sc&&m.r2===r&&m.c2===c);
   if(!mt.length){sel=null;render();return;}
-  let uci=sel+sq;const exp = puzzle.solution[step];
-if (exp.length === 5 && uci.slice(0, 4) === exp.slice(0, 4)) uci = exp;
-sel = null;
-const nxt=applyMoveRaw(pos,m[0]),altMate=inCheck(nxt,nxt.turn)&&genLegalMoves(nxt).length===0;
-if(altMate)puzzle.solution=puzzle.solution.slice(0,step).concat([uci]);
-if(uci===exp||altMate){
+  let uci=sel+sq;const exp=puzzle.solution[step];
+  if(exp.length===5&&uci.slice(0,4)===exp.slice(0,4))uci=exp;
+  sel=null;
+  const nxt=applyMoveRaw(pos,mt[0]),altMate=inCheck(nxt,nxt.turn)&&genLegalMoves(nxt).length===0;
+  if(altMate)puzzle.solution=puzzle.solution.slice(0,step).concat([uci]);
+  if(uci===exp||altMate){
     applyUCI(uci);step++;pushFrame(uci.toUpperCase());
-        if(step>=puzzle.solution.length){
+    if(step>=puzzle.solution.length){
       document.getElementById('stepBtn').style.display='none';
       document.getElementById('nextBtn').style.display='inline-block';
       render();
@@ -344,10 +347,16 @@ if(uci===exp||altMate){
       else if(!ratedMode)setStatus('Solved (unrated mode).');
       else setStatus('Solved! Updating Elo...');
       if(!failed&&!stepUsed&&!hintUsed)recordResult(puzzle.id,true,ratedMode);
-    }else{const rep=puzzle.solution[step];applyUCI(rep);step++;pushFrame(rep.toUpperCase());render();setStatus('Best move! Keep going...');}
+    }else{
+      const rep=puzzle.solution[step];applyUCI(rep);step++;pushFrame(rep.toUpperCase());
+      render();setStatus('Best move! Keep going...');
+    }
   }else{
-    if(!failed){failed=true;const penalize=ratedMode&&!hintUsed&&!stepUsed;recordResult(puzzle.id,false,penalize);setStatus(penalize?'Wrong move! Elo dropped. Retry or use Step Answer.':'Wrong move (unrated). Retry or use Step Answer.');}
-    else setStatus('Wrong move. Retry or use Step Answer.');
+    if(!failed){
+      failed=true;const penalize=ratedMode&&!hintUsed&&!stepUsed;
+      recordResult(puzzle.id,false,penalize);
+      setStatus(penalize?'Wrong move! Elo dropped. Retry or use Step Answer.':'Wrong move (unrated). Retry or use Step Answer.');
+    }else setStatus('Wrong move. Retry or use Step Answer.');
     render();
   }
 }
