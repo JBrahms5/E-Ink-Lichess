@@ -89,6 +89,7 @@ button:active{background:#000;color:#fff}
   <button onclick="exportToLichess()">Upload Game</button>
   <button onclick="closeSaveModal()">Close</button>
 </div>
+<div id="svgDefs" style="width:0;height:0;overflow:hidden;position:absolute"></div>
 <script>
 const SVG_LICHESS={
 P:'<path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#fff" stroke="#000" stroke-width="1.5"/>',
@@ -290,8 +291,18 @@ function updateAll(){
   let pgnLine='';for(let i=0;i<viewIdx;i++){if(i%2===0)pgnLine+=(Math.floor(i/2)+1)+'. ';pgnLine+=sans[i]+' ';}
   document.getElementById('movesBar').textContent=pgnLine.trim()||'Start of game';renderClocks();render(kSq);
 }
-let cells=[],prevCells=Array(64).fill('');
+let cells=[],prevCells=Array(64).fill(''),defsReady=false;
+function ensureDefs(){
+  if(defsReady)return;
+  let s='<svg xmlns="http://w3.org" xmlns:xlink="http://w3.org"><defs>';
+  for(const k in SVG_LICHESS)s+=`<symbol id="li_${k}" viewBox="0 0 45 45">${SVG_LICHESS[k]}</symbol>`;
+  for(const k in SVG_MONTREAL)s+=`<symbol id="mo_${k}" viewBox="0 0 45 45">${SVG_MONTREAL[k]}</symbol>`;
+  s+='</defs></svg>';
+  document.getElementById('svgDefs').innerHTML=s;
+  defsReady=true;
+}
 function initBoardDOM(){
+  ensureDefs();
   const tbl=document.getElementById('board');
   if(cells.length===64)return;
   let h='';
@@ -301,7 +312,7 @@ function initBoardDOM(){
 }
 function render(kSq){
   sizeBoard();initBoardDOM();
-  const svgs=(pieceSet==='montreal')?SVG_MONTREAL:SVG_LICHESS;
+  const pfx=(pieceSet==='montreal')?'mo_':'li_';
   const isRot=(pieceSet==='lichess'&&faceTurn&&pos.turn==='b');
   const rotCls=isRot?' class="rot180"':'';
   const curLM=lastMoves[viewIdx]||null;
@@ -320,10 +331,10 @@ function render(kSq){
       if(td.className!==cls)td.className=cls;
       if(td.style.width!==sqPx+'px'){td.style.width=sqPx+'px';td.style.height=sqPx+'px';}
       td.onclick=function(){tap(sq);};
-      const key=(p||'')+'_'+pieceSet+'_'+(isRot?1:0)+'_'+pcPx;
+      const key=(p||'')+'_'+pfx+'_'+(isRot?1:0)+'_'+pcPx;
       if(prevCells[idx]!==key){
         prevCells[idx]=key;
-        td.innerHTML=p?`<svg${rotCls} viewBox="0 0 45 45" style="width:${pcPx}px;height:${pcPx}px;">${svgs[p]}</svg>`:'';
+        td.innerHTML=p?`<svg${rotCls} viewBox="0 0 45 45" style="width:${pcPx}px;height:${pcPx}px;"><use href="#${pfx}${p}" xlink:href="#${pfx}${p}"/></svg>`:'';
       }
     }
   }
