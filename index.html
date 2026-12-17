@@ -311,11 +311,11 @@ function render(){
 function activeIdx(){return puzStartIdx+step;}
 function pushFrame(san){timeline.length=activeIdx();timeline.push({fen:toFEN(pos),lm:lastMove?lastMove.slice():null,san});viewIdx=timeline.length-1;}
 function scrub(delta){
-  const maxIdx=maxAllowedIdx(),next=viewIdx+delta;
+  const maxIdx=done?timeline.length-1:activeIdx(),next=viewIdx+delta;
   if(next<0||next>maxIdx)return;
   viewIdx=next;sel=null;
   pos=parseFEN(timeline[viewIdx].fen);
-  if(viewIdx===activeIdx())legalMoves=genLegalMoves(pos);
+  legalMoves=(viewIdx===activeIdx()&&!done)?genLegalMoves(pos):[];
   updateAll();
 }
 function tap(sq){
