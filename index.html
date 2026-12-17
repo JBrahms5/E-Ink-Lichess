@@ -103,6 +103,7 @@ window.onerror=function(m,s,l){var b=document.getElementById('errBox');if(b){b.s
     </div>
   </div>
 </div>
+<div id="svgDefs" style="width:0;height:0;overflow:hidden;position:absolute"></div>
 <script>
 const SVG_INNER={
 P:'<path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#fff" stroke="#000" stroke-width="1.5"/>',
@@ -264,8 +265,17 @@ function toggleRated(){ratedMode=!ratedMode;localStorage.setItem('li_rated',rate
 function onFilterChange(){setCache([]);loadPuzzle();}
 
 async function refreshElo(sd){try{const res=await fetch('https://lichess.org/api/account',{headers:{'Authorization':'Bearer '+token}});if(!res.ok)return;const a=await res.json();const ne=a.perfs&&a.perfs.puzzle?a.perfs.puzzle.rating:null;if(ne!==null){let l=`Elo: ${ne}`;if(sd&&userElo!==null){const d=ne-userElo;l+=` (${d>=0?'+':''}${d})`;}userElo=ne;document.getElementById('ratingBar').textContent=l;}}catch(e){}}
-let cells=[],prevCells=Array(64).fill('');
+let cells=[],prevCells=Array(64).fill(''),defsReady=false;
+function ensureDefs(){
+  if(defsReady)return;
+  let s='<svg xmlns="http://w3.org" xmlns:xlink="http://w3.org"><defs>';
+  for(const k in SVG_INNER)s+=`<symbol id="p_${k}" viewBox="0 0 45 45">${SVG_INNER[k]}</symbol>`;
+  s+='</defs></svg>';
+  document.getElementById('svgDefs').innerHTML=s;
+  defsReady=true;
+}
 function initBoardDOM(){
+  ensureDefs();
   const tbl=document.getElementById('board');
   if(cells.length===64)return;
   let h='';
@@ -293,7 +303,7 @@ function render(){
       const key=(p||'')+'_'+pcPx;
       if(prevCells[idx]!==key){
         prevCells[idx]=key;
-        td.innerHTML=p?`<svg viewBox="0 0 45 45" style="width:${pcPx}px;height:${pcPx}px;">${SVG_INNER[p]}</svg>`:'';
+        td.innerHTML=p?`<svg viewBox="0 0 45 45" style="width:${pcPx}px;height:${pcPx}px;"><use href="#p_${p}" xlink:href="#p_${p}"/></svg>`:'';
       }
     }
   }
