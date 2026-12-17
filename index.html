@@ -129,9 +129,11 @@ const Q_DIRS=[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
 const PROM_PCS=['q','r','b','n'];
 
 let token=localStorage.getItem('li_tok')||'',showTags=localStorage.getItem('li_tags')==='1',ratedMode=localStorage.getItem('li_rated')!=='0';
+let savedElo=parseInt(localStorage.getItem('li_elo')||'',10);
 let pairCode='',pairTimer=null,pairPolls=0;
-let pos=null,flip=false,sel=null,legalMoves=[],lastMove=null,puzzle=null,step=0,failed=false,hintUsed=false,stepUsed=false,userElo=null,isBusy=false,sqPx=0,pcPx=0;
-let timeline=[],puzStartIdx=0,viewIdx=0;
+let pos=null,flip=false,sel=null,legalMoves=[],lastMove=null,puzzle=null,step=0,failed=false,hintUsed=false,stepUsed=false,isOfflinePuz=false;
+let userElo=isNaN(savedElo)?null:savedElo,isBusy=false,sqPx=0,pcPx=0;
+let timeline=[],puzStartIdx=0,viewIdx=0,lastPuzzleId='';
 
 function sizeBoard(){
   const vw=document.documentElement.clientWidth||window.innerWidth||480;
@@ -155,6 +157,38 @@ function updateCacheLabel(n){const b=document.getElementById('cacheBtn');if(b)b.
 function getOutbox(){try{const a=JSON.parse(localStorage.getItem('li_outbox')||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}}
 function setOutbox(a){try{localStorage.setItem('li_outbox',JSON.stringify(a));}catch(e){}}
 function hideBoot(){const b=document.getElementById('bootMsg');if(b)b.style.display='none';}
+
+function saveFilters(){
+  try{
+    localStorage.setItem('li_theme',document.getElementById('theme').value||'mix');
+    localStorage.setItem('li_diff',document.getElementById('diff').value||'normal');
+  }catch(e){}
+}
+function restoreFilters(){
+  const thEl=document.getElementById('theme'),dfEl=document.getElementById('diff');
+  const st=localStorage.getItem('li_theme'),sd=localStorage.getItem('li_diff');
+  if(st){thEl.value=st;if(thEl.value!==st)thEl.value='mix';}
+  if(sd){dfEl.value=sd;if(dfEl.value!==sd)dfEl.value='normal';}
+}
+function savePuzzleState(){
+  if(!puzzle)return;
+  try{
+    localStorage.setItem('li_pstate',JSON.stringify({
+      puzzle:puzzle,
+      step:step,
+      failed:failed,
+      hintUsed:hintUsed,
+      stepUsed:stepUsed,
+      flip:flip,
+      off:isOfflinePuz,
+      scrubOffset:viewIdx-puzStartIdx,
+      status:document.getElementById('status').textContent
+    }));
+  }catch(e){}
+}
+function clearPuzzleState(){
+  try{localStorage.removeItem('li_pstate');}catch(e){}
+}
 
 function startPairPolling(){
   stopPairPolling();
@@ -198,10 +232,13 @@ function startApp(){
   document.getElementById('setup').style.display='none';
   document.getElementById('app').style.display='block';
   sizeBoard();initBoardDOM();
+  restoreFilters();
+  if(userElo!==null)document.getElementById('ratingBar').textContent='Elo: '+userElo;
   document.getElementById('tagsBtn').textContent='Tags: '+(showTags?'On':'Off');
   document.getElementById('ratedBtn').textContent='Rated: '+(ratedMode?'On':'Off');
   updateCacheLabel(getCache().length);
-  loadPuzzle();
+  if(!restorePuzzleState())loadPuzzle();
+  else if(getOutbox().length>0)setTimeout(flushOutbox,1500);
   setTimeout(function(){refreshElo(false);},2000);
 }
 async function sha256Base64Url(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return btoa(String.fromCharCode.apply(null,new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
@@ -219,7 +256,7 @@ async function finishLichessOAuth(code,state){
 }
 async function checkPairOnce(){if(!pairCode||token)return;try{const res=await fetch(`https://ntfy.sh/kindle_lichess_${pairCode}/json?poll=1&since=10m`);if(!res.ok)return;const lines=(await res.text()).trim().split('\n');for(let i=0;i<lines.length;i++){if(!lines[i])continue;const e=JSON.parse(lines[i]);if(e.event==='message'&&e.message&&e.message.trim().length>10){token=e.message.trim();localStorage.setItem('li_tok',token);stopPairPolling();startApp();return;}}}catch(e){}}
 function saveManualToken(){const v=document.getElementById('tokenInput').value.trim();if(!v)return;token=v;localStorage.setItem('li_tok',token);stopPairPolling();startApp();}
-function logout(){localStorage.removeItem('li_tok');token='';userElo=null;location.href=baseUrl();}
+function logout(){localStorage.removeItem('li_tok');localStorage.removeItem('li_elo');clearPuzzleState();token='';userElo=null;location.href=baseUrl();}
 
 function parseFEN(fen){
   const pts=fen.split(' '),b=new Array(8),rows=pts[0].split('/');
@@ -326,7 +363,6 @@ function applyUCI(u){
   lastMove=[u.slice(0,2),u.slice(2,4)];
 }
 
-// Fast targeted SAN resolver for PGN replay (avoids generating all ~35 moves per ply)
 function canReachDest(b,s,up,r1,c1,r2,c2,ep){
   const dr=r2-r1,dc=c2-c1,adr=dr<0?-dr:dr,adc=dc<0?-dc:dc;
   if(up==='P'){
@@ -418,12 +454,32 @@ function buildTimeline(pgn,initialPly,fallbackFen){
 }
 
 function setStatus(m){document.getElementById('status').textContent=m;}
-function updateMeta(){if(!puzzle)return;let t=`#${puzzle.id} (${puzzle.rating}) | ${pos.turn==='w'?'White':'Black'}`;if(showTags&&puzzle.themes&&puzzle.themes.length)t+=' | '+puzzle.themes.slice(0,3).join(', ');document.getElementById('meta').textContent=t;}
+function updateMeta(){
+  if(!puzzle)return;
+  const startTurn=timeline[puzStartIdx]?timeline[puzStartIdx].fen.split(' ')[1]:pos.turn;
+  let t=`#${puzzle.id} (${puzzle.rating}) | ${startTurn==='w'?'White':'Black'}`;
+  if(showTags&&puzzle.themes&&puzzle.themes.length)t+=' | '+puzzle.themes.slice(0,3).join(', ');
+  document.getElementById('meta').textContent=t;
+}
 function toggleTags(){showTags=!showTags;localStorage.setItem('li_tags',showTags?'1':'0');document.getElementById('tagsBtn').textContent='Tags: '+(showTags?'On':'Off');updateMeta();}
-function toggleRated(){ratedMode=!ratedMode;localStorage.setItem('li_rated',ratedMode?'1':'0');document.getElementById('ratedBtn').textContent='Rated: '+(ratedMode?'On':'Off');setStatus(ratedMode?'Rated mode ON.':'Rated mode OFF (Elo locked).');}
-function onFilterChange(){setCache([]);loadPuzzle();}
+function toggleRated(){ratedMode=!ratedMode;localStorage.setItem('li_rated',ratedMode?'1':'0');document.getElementById('ratedBtn').textContent='Rated: '+(ratedMode?'On':'Off');setStatus(ratedMode?'Rated mode ON.':'Rated mode OFF (Elo locked).');savePuzzleState();}
+function onFilterChange(){saveFilters();clearPuzzleState();setCache([]);loadPuzzle();}
 
-async function refreshElo(sd){try{const res=await fetch('https://lichess.org/api/account',{headers:{'Authorization':'Bearer '+token}});if(!res.ok)return;const a=await res.json();const ne=a.perfs&&a.perfs.puzzle?a.perfs.puzzle.rating:null;if(ne!==null){let l=`Elo: ${ne}`;if(sd&&userElo!==null){const d=ne-userElo;l+=` (${d>=0?'+':''}${d})`;}userElo=ne;document.getElementById('ratingBar').textContent=l;}}catch(e){}}
+async function refreshElo(sd){
+  try{
+    const res=await fetch('https://lichess.org/api/account',{headers:{'Authorization':'Bearer '+token}});
+    if(!res.ok)return;
+    const a=await res.json();
+    const ne=a.perfs&&a.perfs.puzzle?a.perfs.puzzle.rating:null;
+    if(ne!==null){
+      let l=`Elo: ${ne}`;
+      if(sd&&userElo!==null){const d=ne-userElo;l+=` (${d>=0?'+':''}${d})`;}
+      userElo=ne;
+      try{localStorage.setItem('li_elo',String(ne));}catch(e){}
+      document.getElementById('ratingBar').textContent=l;
+    }
+  }catch(e){}
+}
 
 let cells=[],prevCells=Array(64).fill(''),defsReady=false;
 function ensureDefs(){
@@ -486,16 +542,21 @@ function pushFrame(san){timeline.length=activeIdx();timeline.push({fen:toFEN(pos
 function syncActivePos(){
   viewIdx=activeIdx();const fr=timeline[viewIdx];
   pos=parseFEN(fr.fen);lastMove=fr.lm?fr.lm.slice():null;
-  legalMoves=genLegalMoves(pos);
+  legalMoves=(puzzle&&step<puzzle.solution.length)?genLegalMoves(pos):[];
 }
 function scrub(delta){
   const next=viewIdx+delta;
   if(!timeline.length||next<0||next>activeIdx())return;
   viewIdx=next;sel=null;
   const fr=timeline[viewIdx];pos=parseFEN(fr.fen);lastMove=fr.lm?fr.lm.slice():null;
-  if(viewIdx===activeIdx())legalMoves=genLegalMoves(pos);
+  if(viewIdx===activeIdx())legalMoves=(puzzle&&step<puzzle.solution.length)?genLegalMoves(pos):[];
   render();
-  setStatus(viewIdx===activeIdx()?`Active position (${pos.turn==='w'?'White':'Black'} to move)`:`Review: ${fr.san} (ply ${viewIdx}/${activeIdx()})`);
+  if(viewIdx===activeIdx()){
+    setStatus(puzzle&&step>=puzzle.solution.length?'Puzzle complete. Tap Next.':`Active position (${pos.turn==='w'?'White':'Black'} to move)`);
+  }else{
+    setStatus(`Review: ${fr.san} (ply ${viewIdx}/${activeIdx()})`);
+  }
+  savePuzzleState();
 }
 
 function tap(sq){
@@ -503,6 +564,7 @@ function tap(sq){
   if(viewIdx!==activeIdx()){
     syncActivePos();sel=null;render();
     setStatus(`Returned to puzzle (${pos.turn==='w'?'White':'Black'}).`);
+    savePuzzleState();
     return;
   }
   const rc=sqToRC(sq),r=rc[0],c=rc[1],p=pos.b[r][c];
@@ -538,18 +600,24 @@ function tap(sq){
       else if(hintUsed)setStatus('Solved (unrated - hint used).');
       else if(!ratedMode)setStatus('Solved (unrated mode).');
       else setStatus('Solved! Updating Elo...');
+      savePuzzleState();
       if(!failed&&!stepUsed&&!hintUsed)recordResult(puzzle.id,true,ratedMode);
     }else{
       const rep=puzzle.solution[step];applyUCI(rep);step++;pushFrame(rep.toUpperCase());
       legalMoves=genLegalMoves(pos);
       render();setStatus('Best move! Keep going...');
+      savePuzzleState();
     }
   }else{
     if(!failed){
       failed=true;const penalize=ratedMode&&!hintUsed&&!stepUsed;
-      recordResult(puzzle.id,false,penalize);
       setStatus(penalize?'Wrong move! Elo dropped. Retry or use Step Answer.':'Wrong move (unrated). Retry or use Step Answer.');
-    }else setStatus('Wrong move. Retry or use Step Answer.');
+      savePuzzleState();
+      recordResult(puzzle.id,false,penalize);
+    }else{
+      setStatus('Wrong move. Retry or use Step Answer.');
+      savePuzzleState();
+    }
     render();
   }
 }
@@ -560,6 +628,7 @@ function hint(){
   if(!hintUsed&&!stepUsed&&!failed)recordResult(puzzle.id,false,false);
   hintUsed=true;sel=puzzle.solution[step].slice(0,2);render();
   setStatus('Hint (unrated): move piece on '+sel.toUpperCase());
+  savePuzzleState();
 }
 function stepSolution(){
   if(!puzzle||step>=puzzle.solution.length)return;
@@ -574,10 +643,12 @@ function stepSolution(){
     document.getElementById('nextBtn').style.display='inline-block';
     setStatus(`Step ${step}/${tot}: ${m.toUpperCase()} (End - unrated)`);
   }else setStatus(`Step ${step}/${tot} (unrated): ${m.toUpperCase()} - Tap for ${(step%2===0)?'your move':'reply'}`);
+  savePuzzleState();
 }
 
 function startPuzzleObj(po,off){
-  puzzle=po;
+  puzzle=po;isOfflinePuz=!!off;
+  sel=null;step=0;failed=false;hintUsed=false;stepUsed=false;
   timeline=po._tl||buildTimeline(po.pgn,po.initialPly,po.fen);
   delete po._tl;
   puzStartIdx=timeline.length-1;viewIdx=puzStartIdx;
@@ -591,7 +662,64 @@ function startPuzzleObj(po,off){
   updateMeta();
   setStatus(`Your turn (${pos.turn==='w'?'White':'Black'})${off?' [Offline]':''}${ratedMode?'':' [Unrated]'}`);
   render();
+  savePuzzleState();
 }
+
+function restorePuzzleState(){
+  try{
+    const raw=localStorage.getItem('li_pstate');
+    if(!raw)return false;
+    const d=JSON.parse(raw);
+    if(!d||!d.puzzle||!d.puzzle.id||!Array.isArray(d.puzzle.solution)||!d.puzzle.fen)return false;
+    puzzle=d.puzzle;
+    lastPuzzleId=puzzle.id;
+    isOfflinePuz=!!d.off;
+    failed=!!d.failed;
+    hintUsed=!!d.hintUsed;
+    stepUsed=!!d.stepUsed;
+    sel=null;
+
+    timeline=buildTimeline(puzzle.pgn,puzzle.initialPly,puzzle.fen);
+    puzStartIdx=timeline.length-1;
+    const startFr=timeline[puzStartIdx];
+    pos=parseFEN(startFr.fen);
+    lastMove=startFr.lm?startFr.lm.slice():null;
+    flip=(typeof d.flip==='boolean')?d.flip:(pos.turn==='b');
+
+    const targetStep=Math.min(Math.max(0,d.step||0),puzzle.solution.length);
+    step=0;
+    while(step<targetStep){
+      const mv=puzzle.solution[step];
+      applyUCI(mv);
+      step++;
+      timeline.push({fen:toFEN(pos),lm:lastMove?lastMove.slice():null,san:mv.toUpperCase()});
+    }
+
+    const maxIdx=activeIdx();
+    const wantIdx=(typeof d.scrubOffset==='number')?(puzStartIdx+d.scrubOffset):maxIdx;
+    viewIdx=Math.min(Math.max(0,wantIdx),maxIdx);
+    const curFr=timeline[viewIdx];
+    pos=parseFEN(curFr.fen);
+    lastMove=curFr.lm?curFr.lm.slice():null;
+
+    const solved=(step>=puzzle.solution.length);
+    legalMoves=(!solved&&viewIdx===maxIdx)?genLegalMoves(pos):[];
+    document.getElementById('stepBtn').style.display=solved?'none':'inline-block';
+    document.getElementById('nextBtn').style.display=solved?'inline-block':'none';
+    updateMeta();
+
+    if(d.status&&d.status!=='Solved! Updating Elo...')setStatus(d.status);
+    else if(solved)setStatus('Puzzle complete. Tap Next.');
+    else if(viewIdx<maxIdx)setStatus(`Review: ${curFr.san} (ply ${viewIdx}/${maxIdx})`);
+    else setStatus(`Your turn (${pos.turn==='w'?'White':'Black'})${isOfflinePuz?' [Offline]':''}${ratedMode?'':' [Unrated]'}`);
+
+    render();
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+
 function extractPuzzle(item,forCache){
   if(!item)return null;const p=item.puzzle||item;if(!p||!p.id||!Array.isArray(p.solution))return null;
   const rawPgn=(item.game&&item.game.pgn)?item.game.pgn:(p.pgn||''),ip=(typeof p.initialPly==='number')?p.initialPly:null;
@@ -604,7 +732,6 @@ function extractPuzzle(item,forCache){
   return obj;
 }
 
-let lastPuzzleId='';
 async function loadPuzzle(){
   if(isBusy)return;sel=null;lastMove=null;step=0;failed=false;hintUsed=false;stepUsed=false;
   document.getElementById('stepBtn').style.display='inline-block';
@@ -669,10 +796,10 @@ async function recordResult(id,win,ir){
   try{
     const res=await fetch(`https://lichess.org/api/puzzle/batch/${encodeURIComponent(th)}`,{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({solutions:[{id,win,rated:ir}]})});
     if(!res.ok)throw new Error('HTTP '+res.status);
-    if(ir){await refreshElo(true);if(win)setStatus('Solved! Elo updated.');}
+    if(ir){await refreshElo(true);if(win){setStatus('Solved! Elo updated.');savePuzzleState();}}
   }catch(e){
     const ob=getOutbox();ob.push(entry);setOutbox(ob);
-    if(win)setStatus('Solved! Saved offline (will sync).');
+    if(win){setStatus('Solved! Saved offline (will sync).');savePuzzleState();}
   }
 }
 async function flushOutbox(){
