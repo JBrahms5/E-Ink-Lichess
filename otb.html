@@ -261,7 +261,8 @@ function scrub(delta){
   const maxIdx=history.length-1,next=viewIdx+delta;
   if(next<0||next>maxIdx)return;
   viewIdx=next;sel=null;pendingProm=null;
-  pos=parseFEN(history[viewIdx]);legalMoves=genLegalMoves(pos);
+  pos=parseFEN(history[viewIdx]);
+  legalMoves=(viewIdx===maxIdx)?genLegalMoves(pos):[];
   saveState();updateAll();
 }
 function undoMove(){
