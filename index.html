@@ -6,15 +6,16 @@
 <title>Kindle Lichess Puzzles</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;background:#fff;color:#000;font-family:sans-serif;text-align:center}
+html,body{width:100%;height:100%;overflow-x:hidden;background:#fff;color:#000;font-family:sans-serif;text-align:center}
 body{padding:4px}
+body.in-app{overflow:hidden}
 h2{font-size:18px;margin-bottom:8px}
 p{font-size:15px;line-height:1.4;margin-bottom:8px}
 
-/* Top Navigation Bar - Tall touch targets */
-.nav-tbl{width:100%;border-collapse:collapse;border-bottom:2px solid #000;margin-bottom:4px;font-size:14px;font-weight:bold}
-.nav-tbl td{border:none;padding:2px 2px 5px 2px;width:33.3%;vertical-align:middle}
-.nav-btn{color:#000;background:#fff;text-decoration:none;border:2px solid #000;padding:6px 10px;font-size:13px;font-weight:bold;display:inline-block;cursor:pointer}
+/* Top Navigation Bar */
+.nav-tbl{width:100%;border-collapse:collapse;border-bottom:2px solid #000;margin-bottom:3px;font-size:14px;font-weight:bold}
+.nav-tbl td{border:none;padding:1px 2px 4px 2px;width:33.3%;vertical-align:middle}
+.nav-btn{color:#000;background:#fff;text-decoration:none;border:2px solid #000;padding:5px 10px;font-size:13px;font-weight:bold;display:inline-block;cursor:pointer}
 .nav-btn:active{background:#000;color:#fff}
 
 #errBox{display:none;background:#fff;color:#000;border:3px solid #000;padding:8px;margin:6px auto;max-width:420px;font-family:monospace;font-size:13px;text-align:left}
@@ -38,7 +39,7 @@ button:active{background:#000;color:#fff}
 .secondary{background:#fff;color:#000;width:100%;padding:10px;font-size:14px;margin:6px 0;border:2px solid #000}
 
 #meta{font-size:13px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#status{font-size:15px;font-weight:bold;margin:2px 0 5px 0;min-height:20px}
+#status{font-size:15px;font-weight:bold;margin:2px 0 4px 0;min-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 #board{border-collapse:collapse;margin:0 auto;border:2px solid #000;table-layout:fixed}
 #board td{padding:0;text-align:center;vertical-align:middle;border:1px solid #888;user-select:none;cursor:pointer;overflow:hidden}
@@ -51,16 +52,31 @@ button:active{background:#000;color:#fff}
 .cap{outline:4px solid #000;outline-offset:-4px}
 
 /* Streamlined Primary Action Bar matched to board width */
-.action-bar{margin:6px auto 0 auto;border-collapse:collapse;table-layout:fixed}
+.action-bar{margin:5px auto 0 auto;border-collapse:collapse;table-layout:fixed}
 .action-bar td{padding:0 2px}
 .action-bar td:first-child{padding-left:0}
 .action-bar td:last-child{padding-right:0}
-.act-btn{width:100%;height:44px;font-size:15px;padding:0 4px}
+.act-btn{width:100%;height:42px;font-size:15px;padding:0 4px}
 .scrub-btn{font-size:18px}
 .next-btn{background:#000;color:#fff}
 
-/* Clean Full-Size Options Drawer */
-#optPanel{display:none;margin:8px auto;padding:10px;border:2px solid #000;background:#fff;text-align:left}
+/* Floating Options Overlay (never increases document height) */
+#optPanel{
+  display:none;
+  position:fixed;
+  left:50%;
+  top:44px;
+  transform:translateX(-50%);
+  -webkit-transform:translateX(-50%);
+  z-index:20;
+  max-height:86%;
+  overflow-y:auto;
+  padding:10px;
+  border:2px solid #000;
+  background:#fff;
+  text-align:left;
+  box-shadow:0 4px 0 #000;
+}
 .opt-hdr{display:table;width:100%;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px}
 .opt-hdr span{display:table-cell;font-size:15px;font-weight:bold;vertical-align:middle}
 .opt-hdr div{display:table-cell;text-align:right;vertical-align:middle}
@@ -102,7 +118,7 @@ window.onerror=function(m,s,l){var b=document.getElementById('errBox');if(b){b.s
 </div>
 
 <div id="app" style="display:none;">
-  <table class="nav-tbl">
+  <table id="navBar" class="nav-tbl">
     <tr>
       <td style="text-align:left;"><span id="ratingBar">Elo: ---</span></td>
       <td style="text-align:center;"><button id="menuBtn" class="nav-btn" onclick="toggleOptions()">Options &#9662;</button></td>
@@ -113,7 +129,7 @@ window.onerror=function(m,s,l){var b=document.getElementById('errBox');if(b){b.s
   <div id="optPanel">
     <div class="opt-hdr">
       <span>Puzzle Options</span>
-      <div><button style="padding:4px 10px;font-size:13px" onclick="toggleOptions()">Done</button></div>
+      <div><button style="padding:4px 10px;font-size:13px" onclick="toggleOptions(true)">Done</button></div>
     </div>
     <table class="opt-grid">
       <tr>
@@ -204,16 +220,21 @@ let userElo=isNaN(savedElo)?null:savedElo,isBusy=false,sqPx=0,pcPx=0,optsOpen=fa
 let timeline=[],puzStartIdx=0,viewIdx=0,lastPuzzleId='';
 
 function sizeBoard(){
-  const vw=document.documentElement.clientWidth||window.innerWidth||480;
-  const vh=document.documentElement.clientHeight||window.innerHeight||680;
-  const maxB=Math.min(Math.max(280,vw-12),Math.max(280,vh-140));
+  const vw=window.innerWidth||document.documentElement.clientWidth||480;
+  const vh=window.innerHeight||document.documentElement.clientHeight||680;
+  const navH=(document.getElementById('navBar')||{}).offsetHeight||40;
+  const metaH=(document.getElementById('meta')||{}).offsetHeight||18;
+  const statH=(document.getElementById('status')||{}).offsetHeight||22;
+  const actH=(document.getElementById('actionBar')||{}).offsetHeight||44;
+  const usedY=navH+metaH+statH+actH+28;
+  const maxB=Math.min(Math.max(240,vw-18),Math.max(240,vh-usedY));
   const newSq=Math.floor(maxB/8),newPc=Math.floor(newSq*0.9);
   if(newSq===sqPx&&document.getElementById('dynStyle'))return;
   sqPx=newSq;pcPx=newPc;
   const bw=sqPx*8;
   let st=document.getElementById('dynStyle');
   if(!st){st=document.createElement('style');st.id='dynStyle';document.head.appendChild(st);}
-  st.textContent=`#board{width:${bw}px;height:${bw}px}#board td{width:${sqPx}px;height:${sqPx}px}#board td svg{width:${pcPx}px;height:${pcPx}px}#actionBar,#optPanel{width:${bw}px}`;
+  st.textContent=`#board{width:${bw}px;height:${bw}px}#board td{width:${sqPx}px;height:${sqPx}px}#board td svg{width:${pcPx}px;height:${pcPx}px}#actionBar,#optPanel,#meta,#status{width:${bw}px;margin-left:auto;margin-right:auto}`;
 }
 window.onresize=sizeBoard;
 
@@ -265,7 +286,7 @@ function clearPuzzleState(){
   try{localStorage.removeItem('li_pstate');}catch(e){}
 }
 
-/* Minimal MQTT 3.1.1 over WebSockets helper (zero dependencies) */
+/* Minimal MQTT 3.1.1 over WebSockets helper */
 function strToUtf8(s){
   const a=[];
   for(let i=0;i<s.length;i++){
@@ -446,6 +467,7 @@ async function init(){
   if(pair!==null){hideBoot();sessionStorage.setItem('li_pair_target',pair.replace(/[^a-z0-9]/gi,''));document.getElementById('authDevice').style.display='block';return;}
   if(token){startApp();return;}
   hideBoot();
+  document.body.className='';
   document.getElementById('setup').style.display='block';
   pairCode=sessionStorage.getItem('li_k_pair')||'';
   if(!pairCode){pairCode=randStr(12);try{sessionStorage.setItem('li_k_pair',pairCode);}catch(e){}}
@@ -459,7 +481,9 @@ function startApp(){
   try{sessionStorage.removeItem('li_k_pair');}catch(e){}
   document.getElementById('setup').style.display='none';
   document.getElementById('app').style.display='block';
-  sizeBoard();initBoardDOM();
+  document.body.className='in-app';
+  initBoardDOM();
+  sizeBoard();
   restoreFilters();
   if(userElo!==null)document.getElementById('ratingBar').textContent='Elo: '+userElo;
   document.getElementById('tagsBtn').textContent='Tags: '+(showTags?'On':'Off');
@@ -817,6 +841,7 @@ function syncActivePos(){
   legalMoves=(puzzle&&step<puzzle.solution.length)?genLegalMoves(pos):[];
 }
 function scrub(delta){
+  if(optsOpen)toggleOptions(true);
   const next=viewIdx+delta;
   if(!timeline.length||next<0||next>activeIdx())return;
   viewIdx=next;sel=null;
@@ -935,6 +960,7 @@ function startPuzzleObj(po,off){
   document.getElementById('nextBtn').style.display='none';
   updateMeta();
   setStatus(`Your turn (${pos.turn==='w'?'White':'Black'})${off?' [Offline]':''}${ratedMode?'':' [Unrated]'}`);
+  sizeBoard();
   render();
   savePuzzleState();
 }
@@ -987,6 +1013,7 @@ function restorePuzzleState(){
     else if(viewIdx<maxIdx)setStatus(`Review: ${curFr.san} (ply ${viewIdx}/${maxIdx})`);
     else setStatus(`Your turn (${pos.turn==='w'?'White':'Black'})${isOfflinePuz?' [Offline]':''}${ratedMode?'':' [Unrated]'}`);
 
+    sizeBoard();
     render();
     return true;
   }catch(e){
