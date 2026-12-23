@@ -6,13 +6,13 @@
 <title>Kindle Over-the-Board Chess</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;background:#fff;color:#000;font-family:sans-serif;text-align:center}
+html,body{width:100%;height:100%;overflow:hidden;background:#fff;color:#000;font-family:sans-serif;text-align:center}
 body{padding:4px}
 
-/* Top Navigation Bar - Tall touch targets matching index.html */
-.nav-tbl{width:100%;border-collapse:collapse;border-bottom:2px solid #000;margin-bottom:4px;font-size:14px;font-weight:bold}
-.nav-tbl td{border:none;padding:2px 2px 5px 2px;width:33.3%;vertical-align:middle}
-.nav-btn{color:#000;background:#fff;text-decoration:none;border:2px solid #000;padding:6px 10px;font-size:13px;font-weight:bold;display:inline-block;cursor:pointer}
+/* Top Navigation Bar */
+.nav-tbl{width:100%;border-collapse:collapse;border-bottom:2px solid #000;margin-bottom:3px;font-size:14px;font-weight:bold}
+.nav-tbl td{border:none;padding:1px 2px 4px 2px;width:33.3%;vertical-align:middle}
+.nav-btn{color:#000;background:#fff;text-decoration:none;border:2px solid #000;padding:5px 10px;font-size:13px;font-weight:bold;display:inline-block;cursor:pointer}
 .nav-btn:active{background:#000;color:#fff}
 
 button,select{
@@ -27,12 +27,12 @@ button,select{
 }
 button:active{background:#000;color:#fff}
 
-#clkBar{display:none;border-collapse:collapse;margin:2px auto 4px auto;font-family:monospace;font-size:15px;font-weight:bold}
-#clkBar td{border:2px solid #000;padding:5px 6px;width:50%}
+#clkBar{display:none;border-collapse:collapse;margin:2px auto 3px auto;font-family:monospace;font-size:15px;font-weight:bold}
+#clkBar td{border:2px solid #000;padding:4px 6px;width:50%}
 .clkAct{background:#000;color:#fff}
 
-#status{font-size:15px;font-weight:bold;margin:2px 0;min-height:20px}
-#movesBar{font-size:12px;font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 auto 4px auto;min-height:15px}
+#status{font-size:15px;font-weight:bold;margin:2px 0;min-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#movesBar{font-size:12px;font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 auto 3px auto;min-height:15px}
 
 #board{border-collapse:collapse;margin:0 auto;border:2px solid #000;table-layout:fixed}
 #board td{padding:0;text-align:center;vertical-align:middle;border:1px solid #888;user-select:none;cursor:pointer;overflow:hidden}
@@ -47,16 +47,31 @@ button:active{background:#000;color:#fff}
 .cap{outline:4px solid #000;outline-offset:-4px}
 
 /* Streamlined Primary Action Bar matched to board width */
-.action-bar{margin:6px auto 0 auto;border-collapse:collapse;table-layout:fixed}
+.action-bar{margin:5px auto 0 auto;border-collapse:collapse;table-layout:fixed}
 .action-bar td{padding:0 2px}
 .action-bar td:first-child{padding-left:0}
 .action-bar td:last-child{padding-right:0}
-.act-btn{width:100%;height:44px;font-size:15px;padding:0 4px}
+.act-btn{width:100%;height:42px;font-size:15px;padding:0 4px}
 .scrub-btn{font-size:18px}
 .inv-btn{background:#000;color:#fff}
 
-/* Clean Full-Size Options Drawer */
-#optPanel{display:none;margin:8px auto;padding:10px;border:2px solid #000;background:#fff;text-align:left}
+/* Floating Options & Modals (never increase document height) */
+#optPanel,.modal{
+  display:none;
+  position:fixed;
+  left:50%;
+  top:44px;
+  transform:translateX(-50%);
+  -webkit-transform:translateX(-50%);
+  z-index:20;
+  max-height:86%;
+  overflow-y:auto;
+  padding:10px;
+  border:2px solid #000;
+  background:#fff;
+  text-align:left;
+  box-shadow:0 4px 0 #000;
+}
 .opt-hdr{display:table;width:100%;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px}
 .opt-hdr span{display:table-cell;font-size:15px;font-weight:bold;vertical-align:middle}
 .opt-hdr div{display:table-cell;text-align:right;vertical-align:middle}
@@ -65,8 +80,6 @@ button:active{background:#000;color:#fff}
 .opt-lbl{font-size:12px;font-weight:bold;display:block;margin-bottom:2px}
 .opt-ctrl{width:100%;height:40px;font-size:14px}
 
-/* Modals (Promotion & Lichess Export) */
-.modal{display:none;margin:6px auto;border:2px solid #000;padding:10px;background:#fff;text-align:left}
 .modal p{font-size:14px;margin-bottom:6px}
 .modal input{width:100%;padding:8px;font-size:14px;border:2px solid #000;margin-bottom:6px}
 .prom-grid{width:100%;border-collapse:collapse}
@@ -75,7 +88,7 @@ button:active{background:#000;color:#fff}
 </style>
 </head>
 <body>
-<table class="nav-tbl">
+<table id="navBar" class="nav-tbl">
   <tr>
     <td style="text-align:left"><a class="nav-btn" href="index.html">&larr; Puzzles</a></td>
     <td style="text-align:center"><button id="menuBtn" class="nav-btn" onclick="toggleOptions()">Options &#9662;</button></td>
@@ -197,21 +210,27 @@ const Q_DIRS=[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
 const PROM_PCS=['q','r','b','n'];
 
 let token=localStorage.getItem('li_tok')||'',pieceSet=localStorage.getItem('otb_pieces')||'lichess',faceTurn=localStorage.getItem('otb_face')!=='0';
-let pos=null,history=[],sans=[],lastMoves=[],flip=false,sel=null,legalMoves=[],pendingProm=null,gameResult='*',viewIdx=0,sqPx=0,pcPx=0,curCheckSq=null,optsOpen=false,lastExtra=0;
+let pos=null,history=[],sans=[],lastMoves=[],flip=false,sel=null,legalMoves=[],pendingProm=null,gameResult='*',viewIdx=0,sqPx=0,pcPx=0,curCheckSq=null,optsOpen=false,lastClkH=-1;
 let tc='none',wMs=0,bMs=0,incMs=0,clkRunning=false,clkPaused=false,lastTick=0,clkTimer=null,flagSide=null,clkVisible=false;
 
 function sizeBoard(){
-  const vw=document.documentElement.clientWidth||window.innerWidth||480;
-  const vh=document.documentElement.clientHeight||window.innerHeight||680;
-  const extra=tc==='none'?140:174;
-  const maxB=Math.min(Math.max(260,vw-12),Math.max(260,vh-extra));
+  const vw=window.innerWidth||document.documentElement.clientWidth||480;
+  const vh=window.innerHeight||document.documentElement.clientHeight||680;
+  const navH=(document.getElementById('navBar')||{}).offsetHeight||40;
+  const clkEl=document.getElementById('clkBar');
+  const clkH=(clkEl&&tc!=='none')?(clkEl.offsetHeight||34):0;
+  const statH=(document.getElementById('status')||{}).offsetHeight||22;
+  const movH=(document.getElementById('movesBar')||{}).offsetHeight||16;
+  const actH=(document.getElementById('actionBar')||{}).offsetHeight||44;
+  const usedY=navH+clkH+statH+movH+actH+30;
+  const maxB=Math.min(Math.max(240,vw-18),Math.max(240,vh-usedY));
   const newSq=Math.floor(maxB/8),newPc=Math.floor(newSq*0.9);
-  if(newSq===sqPx&&extra===lastExtra&&document.getElementById('dynStyle'))return;
-  sqPx=newSq;pcPx=newPc;lastExtra=extra;
+  if(newSq===sqPx&&clkH===lastClkH&&document.getElementById('dynStyle'))return;
+  sqPx=newSq;pcPx=newPc;lastClkH=clkH;
   const bw=sqPx*8;
   let st=document.getElementById('dynStyle');
   if(!st){st=document.createElement('style');st.id='dynStyle';document.head.appendChild(st);}
-  st.textContent=`#board{width:${bw}px;height:${bw}px}#board td{width:${sqPx}px;height:${sqPx}px}#board td svg{width:${pcPx}px;height:${pcPx}px}#actionBar,#optPanel,#clkBar,#movesBar,.modal{width:${bw}px}`;
+  st.textContent=`#board{width:${bw}px;height:${bw}px}#board td{width:${sqPx}px;height:${sqPx}px}#board td svg{width:${pcPx}px;height:${pcPx}px}#actionBar,#optPanel,#clkBar,#movesBar,#status,.modal{width:${bw}px;margin-left:auto;margin-right:auto}`;
 }
 window.onresize=sizeBoard;
 
@@ -431,7 +450,7 @@ function loadState(){
       viewIdx=typeof d.viewIdx==='number'?Math.min(Math.max(0,d.viewIdx),history.length-1):history.length-1;
       pos=parseFEN(history[viewIdx]);
       legalMoves=(viewIdx===history.length-1)?genLegalMoves(pos):[];
-      sizeBoard();renderClocks();updateAll();
+      renderClocks();sizeBoard();updateAll();
       return;
     }
   }catch(e){}
@@ -446,7 +465,7 @@ function resetGame(){
   if(tc!=='none'){const pts=tc.split('+');wMs=parseInt(pts[0],10)*1000;bMs=wMs;incMs=parseInt(pts[1]||'0',10)*1000;}
   else{wMs=0;bMs=0;incMs=0;}
   legalMoves=genLegalMoves(pos);
-  sizeBoard();renderClocks();saveState();updateAll();
+  renderClocks();sizeBoard();saveState();updateAll();
 }
 function confirmNewGame(){
   if(sans.length===0||confirm('Start a new Over-the-Board game?')){
@@ -526,6 +545,7 @@ function initBoardDOM(){
   for(let i=0;i<64;i++)cells[i]=tds[i];
   tbl.onclick=function(e){
     if(optsOpen)toggleOptions(true);
+    closeSaveModal();
     let el=e.target;
     while(el&&el.tagName!=='TD'&&el!==tbl)el=el.parentNode;
     if(!el||el.tagName!=='TD')return;
