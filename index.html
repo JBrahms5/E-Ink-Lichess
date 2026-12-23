@@ -10,35 +10,36 @@ html,body{width:100%;background:#fff;color:#000;font-family:sans-serif;text-alig
 body{padding:4px}
 h2{font-size:18px;margin-bottom:8px}
 p{font-size:15px;line-height:1.4;margin-bottom:8px}
-.nav-tbl{width:100%;border-collapse:collapse;border-bottom:2px solid #000;margin-bottom:3px;font-size:14px;font-weight:bold}
-.nav-tbl td{border:none;padding:1px 4px 4px 4px;width:33.3%;height:auto;cursor:default}
-.nav-tbl a{color:#000;text-decoration:none;border:2px solid #000;padding:2px 8px;display:inline-block}
+
+/* Top Navigation Bar - Tall touch targets */
+.nav-tbl{width:100%;border-collapse:collapse;border-bottom:2px solid #000;margin-bottom:4px;font-size:14px;font-weight:bold}
+.nav-tbl td{border:none;padding:2px 2px 5px 2px;width:33.3%;vertical-align:middle}
+.nav-btn{color:#000;background:#fff;text-decoration:none;border:2px solid #000;padding:6px 10px;font-size:13px;font-weight:bold;display:inline-block;cursor:pointer}
+.nav-btn:active{background:#000;color:#fff}
+
 #errBox{display:none;background:#fff;color:#000;border:3px solid #000;padding:8px;margin:6px auto;max-width:420px;font-family:monospace;font-size:13px;text-align:left}
 #bootMsg{font-size:16px;font-weight:bold;padding:20px}
 .box{margin:14px auto;max-width:420px;border:2px solid #000;padding:12px;text-align:left}
 .url-box{font-family:monospace;font-size:14px;font-weight:bold;background:#eee;padding:8px;border:1px solid #000;word-break:break-all;margin:8px 0;text-align:center}
-input{width:100%;padding:8px;font-size:15px;border:2px solid #000;margin:6px 0}
-button, select {
-  background: #fff;
-  color: #000;
-  border: 1.5px solid #000;
-  padding: 3px 5px;
-  font-size: 12px;
-  font-weight: bold;
-  cursor: pointer;
-  margin: 1px;
-  touch-action: manipulation;
-}
-.scrub {
-  min-width: 54px;
-  padding-left: 16px;
-  padding-right: 16px;
-  font-size: 15px;
+input{width:100%;padding:10px;font-size:15px;border:2px solid #000;margin:6px 0}
+
+button,select{
+  background:#fff;
+  color:#000;
+  border:2px solid #000;
+  padding:8px 10px;
+  font-size:14px;
+  font-weight:bold;
+  cursor:pointer;
+  touch-action:manipulation;
 }
 button:active{background:#000;color:#fff}
 .primary{background:#000;color:#fff;width:100%;padding:12px;font-size:16px;margin:6px 0}
-#meta{font-size:12px;margin-bottom:2px}
-#status{font-size:14px;font-weight:bold;margin:2px 0 4px 0;min-height:18px}
+.secondary{background:#fff;color:#000;width:100%;padding:10px;font-size:14px;margin:6px 0;border:2px solid #000}
+
+#meta{font-size:13px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#status{font-size:15px;font-weight:bold;margin:2px 0 5px 0;min-height:20px}
+
 #board{border-collapse:collapse;margin:0 auto;border:2px solid #000;table-layout:fixed}
 #board td{padding:0;text-align:center;vertical-align:middle;border:1px solid #888;user-select:none;cursor:pointer;overflow:hidden}
 #board td svg{display:block;margin:0 auto;pointer-events:none}
@@ -48,9 +49,31 @@ button:active{background:#000;color:#fff}
 .last{outline:3px solid #000;outline-offset:-3px}
 .dot::after{content:'';display:block;width:10px;height:10px;border-radius:50%;background:#000;margin:0 auto}
 .cap{outline:4px solid #000;outline-offset:-4px}
-.controls { margin-top: 2px; line-height: 1.1; }
+
+/* Streamlined Primary Action Bar matched to board width */
+.action-bar{margin:6px auto 0 auto;border-collapse:collapse;table-layout:fixed}
+.action-bar td{padding:0 2px}
+.action-bar td:first-child{padding-left:0}
+.action-bar td:last-child{padding-right:0}
+.act-btn{width:100%;height:44px;font-size:15px;padding:0 4px}
+.scrub-btn{font-size:18px}
+.next-btn{background:#000;color:#fff}
+
+/* Clean Full-Size Options Drawer */
+#optPanel{display:none;margin:8px auto;padding:10px;border:2px solid #000;background:#fff;text-align:left}
+.opt-hdr{display:table;width:100%;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px}
+.opt-hdr span{display:table-cell;font-size:15px;font-weight:bold;vertical-align:middle}
+.opt-hdr div{display:table-cell;text-align:right;vertical-align:middle}
+.opt-grid{width:100%;border-collapse:collapse}
+.opt-grid td{padding:4px 3px;width:50%;vertical-align:middle}
+.opt-lbl{font-size:12px;font-weight:bold;display:block;margin-bottom:2px}
+.opt-ctrl{width:100%;height:40px;font-size:14px}
+.opt-divider{border:none;border-top:1px solid #888;margin:8px 0}
+.danger-row{text-align:right;margin-top:4px}
+.danger-btn{padding:6px 12px;font-size:12px;border:1.5px solid #000}
+
 details{margin-top:10px;font-size:13px}
-summary{cursor:pointer;font-weight:bold}
+summary{cursor:pointer;font-weight:bold;padding:4px 0}
 </style>
 <script>
 window.onerror=function(m,s,l){var b=document.getElementById('errBox');if(b){b.style.display='block';b.textContent='Error (L'+l+'): '+m;}var x=document.getElementById('bootMsg');if(x)x.style.display='none';};
@@ -59,51 +82,91 @@ window.onerror=function(m,s,l){var b=document.getElementById('errBox');if(b){b.s
 <body>
 <div id="errBox"></div>
 <div id="bootMsg">Loading Kindle Lichess Puzzles...</div>
+
 <div id="setup" class="box" style="display:none;">
   <h2>Sign in from Phone or PC</h2>
   <p>1. Scan the QR code or open this link on a device logged into Lichess:</p>
   <div id="pairUrl" class="url-box"></div>
   <div id="qrWrap" style="text-align:center;margin:8px 0;"></div>
-  <p id="pairWait"><b>Waiting for authorization...</b> (You will stay signed in on this Kindle once approved.)</p>
-  <button onclick="manualPairCheck()">Check Now</button>
-  <details><summary>Or enter API token manually</summary><input type="password" id="tokenInput" placeholder="lip_xxxxxxxxxxxx"><button onclick="saveManualToken()">Save Token</button></details>
+  <p id="pairWait"><b>Connecting live pairing channel...</b></p>
+  <button class="opt-ctrl" onclick="manualPairCheck()">Check Now</button>
+  <hr style="border:none;border-top:1px solid #000;margin:10px 0">
+  <button class="secondary" onclick="startDirectKindleLogin()">Or Sign In Directly on This Kindle</button>
+  <details><summary>Or enter API token manually</summary><input type="password" id="tokenInput" placeholder="lip_xxxxxxxxxxxx"><button class="opt-ctrl" onclick="saveManualToken()">Save Token</button></details>
 </div>
+
 <div id="authDevice" class="box" style="display:none;">
   <h2>Authorize Kindle Puzzles</h2>
   <p id="authMsg">Tap below to sign in with Lichess and send access to your Kindle.</p>
   <button id="oauthBtn" class="primary" onclick="startLichessOAuth()">Authorize with Lichess</button>
 </div>
+
 <div id="app" style="display:none;">
-  <table class="nav-tbl"><tr><td style="text-align:left;"><span id="ratingBar">Elo: ---</span></td><td style="text-align:center;">Lichess Puzzles</td><td style="text-align:right;"><a href="otb.html">OTB &rarr;</a></td></tr></table>
+  <table class="nav-tbl">
+    <tr>
+      <td style="text-align:left;"><span id="ratingBar">Elo: ---</span></td>
+      <td style="text-align:center;"><button id="menuBtn" class="nav-btn" onclick="toggleOptions()">Options &#9662;</button></td>
+      <td style="text-align:right;"><a class="nav-btn" href="otb.html">OTB &rarr;</a></td>
+    </tr>
+  </table>
+
+  <div id="optPanel">
+    <div class="opt-hdr">
+      <span>Puzzle Options</span>
+      <div><button style="padding:4px 10px;font-size:13px" onclick="toggleOptions()">Done</button></div>
+    </div>
+    <table class="opt-grid">
+      <tr>
+        <td colspan="2">
+          <span class="opt-lbl">Puzzle Theme</span>
+          <select id="theme" class="opt-ctrl" onchange="onFilterChange()">
+            <option value="mix">Healthy Mix</option>
+            <optgroup label="Phase"><option value="opening">Opening</option><option value="middlegame">Middlegame</option><option value="endgame">Endgame</option><option value="pawnEndgame">Pawn Endgame</option><option value="rookEndgame">Rook Endgame</option><option value="bishopEndgame">Bishop Endgame</option><option value="knightEndgame">Knight Endgame</option><option value="queenEndgame">Queen Endgame</option></optgroup>
+            <optgroup label="Motifs"><option value="fork">Fork</option><option value="pin">Pin</option><option value="skewer">Skewer</option><option value="discoveredAttack">Discovered Attack</option><option value="doubleCheck">Double Check</option><option value="deflection">Deflection</option><option value="attraction">Attraction</option><option value="clearance">Clearance</option><option value="interference">Interference</option><option value="xRayAttack">X-Ray Attack</option><option value="zugzwang">Zugzwang</option><option value="trappedPiece">Trapped Piece</option><option value="hangingPiece">Hanging Piece</option><option value="sacrifice">Sacrifice</option><option value="quietMove">Quiet Move</option><option value="advancedPawn">Advanced Pawn</option><option value="promotion">Promotion</option></optgroup>
+            <optgroup label="Checkmates"><option value="mate">Checkmate</option><option value="mateIn1">Mate in 1</option><option value="mateIn2">Mate in 2</option><option value="mateIn3">Mate in 3</option><option value="mateIn4">Mate in 4</option><option value="mateIn5">Mate in 5+</option><option value="backRankMate">Back Rank Mate</option><option value="smotheredMate">Smothered Mate</option><option value="anastasiaMate">Anastasia's Mate</option><option value="arabianMate">Arabian Mate</option></optgroup>
+            <optgroup label="Length"><option value="oneMove">One-Move</option><option value="short">Short (2 Moves)</option><option value="long">Long (3 Moves)</option><option value="veryLong">Very Long (4+)</option></optgroup>
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <td colspan="2">
+          <span class="opt-lbl">Difficulty</span>
+          <select id="diff" class="opt-ctrl" onchange="onFilterChange()">
+            <option value="easiest">Easiest</option><option value="easier">Easier</option><option value="normal" selected>Normal</option><option value="harder">Harder</option><option value="hardest">Hardest</option>
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <td><button id="ratedBtn" class="opt-ctrl" onclick="toggleRated()">Rated: On</button></td>
+        <td><button id="tagsBtn" class="opt-ctrl" onclick="toggleTags()">Tags: Off</button></td>
+      </tr>
+      <tr>
+        <td colspan="2"><button id="cacheBtn" class="opt-ctrl" onclick="addCacheBatch()">Cache +50 Offline Puzzles (0)</button></td>
+      </tr>
+    </table>
+    <hr class="opt-divider">
+    <div class="danger-row">
+      <button class="danger-btn" onclick="confirmLogout()">Sign Out of Lichess</button>
+    </div>
+  </div>
+
   <div id="meta">Loading...</div>
   <div id="status">Fetching puzzle...</div>
   <table id="board"></table>
-  <div class="controls">
-    <div>
-      <select id="theme" onchange="onFilterChange()">
-        <option value="mix">Healthy Mix</option>
-        <optgroup label="Phase"><option value="opening">Opening</option><option value="middlegame">Middlegame</option><option value="endgame">Endgame</option><option value="pawnEndgame">Pawn Endgame</option><option value="rookEndgame">Rook Endgame</option><option value="bishopEndgame">Bishop Endgame</option><option value="knightEndgame">Knight Endgame</option><option value="queenEndgame">Queen Endgame</option></optgroup>
-        <optgroup label="Motifs"><option value="fork">Fork</option><option value="pin">Pin</option><option value="skewer">Skewer</option><option value="discoveredAttack">Discovered Attack</option><option value="doubleCheck">Double Check</option><option value="deflection">Deflection</option><option value="attraction">Attraction</option><option value="clearance">Clearance</option><option value="interference">Interference</option><option value="xRayAttack">X-Ray Attack</option><option value="zugzwang">Zugzwang</option><option value="trappedPiece">Trapped Piece</option><option value="hangingPiece">Hanging Piece</option><option value="sacrifice">Sacrifice</option><option value="quietMove">Quiet Move</option><option value="advancedPawn">Advanced Pawn</option><option value="promotion">Promotion</option></optgroup>
-        <optgroup label="Checkmates"><option value="mate">Checkmate</option><option value="mateIn1">Mate in 1</option><option value="mateIn2">Mate in 2</option><option value="mateIn3">Mate in 3</option><option value="mateIn4">Mate in 4</option><option value="mateIn5">Mate in 5+</option><option value="backRankMate">Back Rank Mate</option><option value="smotheredMate">Smothered Mate</option><option value="anastasiaMate">Anastasia's Mate</option><option value="arabianMate">Arabian Mate</option></optgroup>
-        <optgroup label="Length"><option value="oneMove">One-Move</option><option value="short">Short (2 Moves)</option><option value="long">Long (3 Moves)</option><option value="veryLong">Very Long (4+)</option></optgroup>
-      </select>
-      <select id="diff" onchange="onFilterChange()">
-        <option value="easiest">Easiest</option><option value="easier">Easier</option><option value="normal" selected>Normal</option><option value="harder">Harder</option><option value="hardest">Hardest</option>
-      </select>
-      <button class="scrub" onclick="scrub(-1)">&lt;</button>
-      <button class="scrub" onclick="scrub(1)">&gt;</button>
-    </div>
-    <div>
-      <button id="nextBtn" style="display:none" onclick="loadPuzzle()">Next</button>
-      <button onclick="hint()">Hint</button>
-      <button id="stepBtn" onclick="stepSolution()">Step Answer</button>
-      <button id="ratedBtn" onclick="toggleRated()">Rated: On</button>
-      <button id="tagsBtn" onclick="toggleTags()">Tags: Off</button>
-      <button id="cacheBtn" onclick="addCacheBatch()">Cache +50 (0)</button>
-      <button onclick="logout()">Sign Out</button>
-    </div>
-  </div>
+
+  <table id="actionBar" class="action-bar">
+    <tr>
+      <td style="width:20%"><button class="act-btn scrub-btn" onclick="scrub(-1)">&lt;</button></td>
+      <td style="width:20%"><button class="act-btn scrub-btn" onclick="scrub(1)">&gt;</button></td>
+      <td style="width:26%"><button class="act-btn" onclick="hint()">Hint</button></td>
+      <td style="width:34%">
+        <button id="stepBtn" class="act-btn" onclick="stepSolution()">Step</button>
+        <button id="nextBtn" class="act-btn next-btn" style="display:none" onclick="loadPuzzle()">Next &rarr;</button>
+      </td>
+    </tr>
+  </table>
 </div>
+
 <div id="svgDefs" style="width:0;height:0;overflow:hidden;position:absolute"></div>
 <script>
 const SVG_INNER={
@@ -122,6 +185,11 @@ k:'<g fill="#000" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke
 };
 
 const START_FEN='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',MAX_CACHE=300;
+const MQTT_BROKERS=[
+  'wss://broker.emqx.io:8084/mqtt',
+  'wss://broker.hivemq.com:8884/mqtt',
+  'wss://test.mosquitto.org:8081/mqtt'
+];
 const N_DIRS=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
 const R_DIRS=[[-1,0],[1,0],[0,-1],[0,1]];
 const B_DIRS=[[-1,-1],[-1,1],[1,-1],[1,1]];
@@ -130,9 +198,9 @@ const PROM_PCS=['q','r','b','n'];
 
 let token=localStorage.getItem('li_tok')||'',showTags=localStorage.getItem('li_tags')==='1',ratedMode=localStorage.getItem('li_rated')!=='0';
 let savedElo=parseInt(localStorage.getItem('li_elo')||'',10);
-let pairCode='',pairTimer=null,pairPolls=0;
+let pairCode='',pairSock=null,pairPing=null,pairIdleTimer=null,pairBrokerIdx=0;
 let pos=null,flip=false,sel=null,legalMoves=[],lastMove=null,puzzle=null,step=0,failed=false,hintUsed=false,stepUsed=false,isOfflinePuz=false;
-let userElo=isNaN(savedElo)?null:savedElo,isBusy=false,sqPx=0,pcPx=0;
+let userElo=isNaN(savedElo)?null:savedElo,isBusy=false,sqPx=0,pcPx=0,optsOpen=false;
 let timeline=[],puzStartIdx=0,viewIdx=0,lastPuzzleId='';
 
 function sizeBoard(){
@@ -142,18 +210,25 @@ function sizeBoard(){
   const newSq=Math.floor(maxB/8),newPc=Math.floor(newSq*0.9);
   if(newSq===sqPx&&document.getElementById('dynStyle'))return;
   sqPx=newSq;pcPx=newPc;
+  const bw=sqPx*8;
   let st=document.getElementById('dynStyle');
   if(!st){st=document.createElement('style');st.id='dynStyle';document.head.appendChild(st);}
-  st.textContent=`#board{width:${sqPx*8}px;height:${sqPx*8}px}#board td{width:${sqPx}px;height:${sqPx}px}#board td svg{width:${pcPx}px;height:${pcPx}px}`;
+  st.textContent=`#board{width:${bw}px;height:${bw}px}#board td{width:${sqPx}px;height:${sqPx}px}#board td svg{width:${pcPx}px;height:${pcPx}px}#actionBar,#optPanel{width:${bw}px}`;
 }
 window.onresize=sizeBoard;
+
+function toggleOptions(forceClose){
+  optsOpen=(typeof forceClose==='boolean')?!forceClose:!optsOpen;
+  document.getElementById('optPanel').style.display=optsOpen?'block':'none';
+  document.getElementById('menuBtn').innerHTML=optsOpen?'Options &#9652;':'Options &#9662;';
+}
 
 function baseUrl(){return location.origin+location.pathname;}
 function randStr(n){const c='abcdefghjkmnpqrstuvwxyz23456789';let o='';const a=new Uint8Array(n);if(window.crypto&&crypto.getRandomValues){crypto.getRandomValues(a);for(let i=0;i<n;i++)o+=c[a[i]%c.length];}else{for(let i=0;i<n;i++)o+=c[Math.floor(Math.random()*c.length)];}return o;}
 function getQueryParam(k){const q=location.search.slice(1).split('&');for(let i=0;i<q.length;i++){const kv=q[i].split('=');if(decodeURIComponent(kv[0])===k)return decodeURIComponent(kv[1]||'');}return null;}
 function getCache(){try{const a=JSON.parse(localStorage.getItem('li_pcache')||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}}
 function setCache(a){try{localStorage.setItem('li_pcache',JSON.stringify(a));}catch(e){setStatus('Storage full: '+e.message);}updateCacheLabel(a.length);}
-function updateCacheLabel(n){const b=document.getElementById('cacheBtn');if(b)b.textContent=n>=MAX_CACHE?`Cache: ${n}`:`Cache +50 (${n})`;}
+function updateCacheLabel(n){const b=document.getElementById('cacheBtn');if(b)b.textContent=n>=MAX_CACHE?`Offline Cache Full (${n})`:`Cache +50 Offline Puzzles (${n})`;}
 function getOutbox(){try{const a=JSON.parse(localStorage.getItem('li_outbox')||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}}
 function setOutbox(a){try{localStorage.setItem('li_outbox',JSON.stringify(a));}catch(e){}}
 function hideBoot(){const b=document.getElementById('bootMsg');if(b)b.style.display='none';}
@@ -190,30 +265,178 @@ function clearPuzzleState(){
   try{localStorage.removeItem('li_pstate');}catch(e){}
 }
 
-function startPairPolling(){
-  stopPairPolling();
-  if(!pairCode||token||document.hidden)return;
-  pairTimer=setInterval(function(){
-    if(document.hidden){stopPairPolling();return;}
-    if(++pairPolls>60){
-      stopPairPolling();
-      const w=document.getElementById('pairWait');
-      if(w)w.innerHTML='<b>Auto-check paused to save battery.</b> Tap <b>Check Now</b> once authorized.';
-      return;
-    }
-    checkPairOnce();
-  },4000);
+/* Minimal MQTT 3.1.1 over WebSockets helper (zero dependencies) */
+function strToUtf8(s){
+  const a=[];
+  for(let i=0;i<s.length;i++){
+    const c=s.charCodeAt(i);
+    if(c<128)a.push(c);
+    else if(c<2048)a.push(192|(c>>6),128|(c&63));
+    else a.push(224|(c>>12),128|((c>>6)&63),128|(c&63));
+  }
+  return a;
 }
-function stopPairPolling(){if(pairTimer){clearInterval(pairTimer);pairTimer=null;}}
-function manualPairCheck(){
-  pairPolls=0;
+function mqttWrap(typeAndFlags,body){
+  const out=[typeAndFlags];
+  let x=body.length;
+  do{let d=x&127;x>>=7;if(x>0)d|=128;out.push(d);}while(x>0);
+  for(let i=0;i<body.length;i++)out.push(body[i]);
+  return new Uint8Array(out);
+}
+function mqttStr(s){const b=strToUtf8(s);return[(b.length>>8)&255,b.length&255].concat(b);}
+function mqttConnectPkt(cid){
+  return mqttWrap(0x10,[0,4,77,81,84,84,4,2,0,45].concat(mqttStr(cid)));
+}
+function mqttSubPkt(topic){
+  return mqttWrap(0x82,[0,1].concat(mqttStr(topic),[1]));
+}
+function mqttPubPkt(topic,msg,retain,qos1){
+  const hdr=0x30|(qos1?2:0)|(retain?1:0);
+  let body=mqttStr(topic);
+  if(qos1)body=body.concat([0,2]);
+  body=body.concat(strToUtf8(msg));
+  return mqttWrap(hdr,body);
+}
+function mqttParsePublish(u8){
+  if(!u8||u8.length<4||(u8[0]&0xF0)!==0x30)return null;
+  let pos=1,mult=1,rem=0,b;
+  do{if(pos>=u8.length)return null;b=u8[pos++];rem+=(b&127)*mult;mult*=128;}while(b&128);
+  const tLen=(u8[pos]<<8)|u8[pos+1];
+  pos+=2+tLen;
+  const qos=(u8[0]>>1)&3;
+  if(qos>0)pos+=2;
+  let s='';
+  for(let i=pos;i<u8.length;i++)s+=String.fromCharCode(u8[i]);
+  return s;
+}
+function pairTopic(code){return 'kindle_lichess_pair_v2/'+code;}
+
+function stopPairSocket(){
+  if(pairPing){clearInterval(pairPing);pairPing=null;}
+  if(pairIdleTimer){clearTimeout(pairIdleTimer);pairIdleTimer=null;}
+  if(pairSock){
+    try{pairSock.onclose=null;pairSock.onerror=null;pairSock.onmessage=null;pairSock.close();}catch(e){}
+    pairSock=null;
+  }
+}
+function setPairStatus(html){
   const w=document.getElementById('pairWait');
-  if(w)w.innerHTML='<b>Checking authorization...</b>';
-  checkPairOnce();
-  startPairPolling();
+  if(w)w.innerHTML=html;
+}
+function startPairSocket(){
+  stopPairSocket();
+  if(!pairCode||token||document.hidden)return;
+  if(!window.WebSocket){
+    setPairStatus('<b>Live relay unavailable on this browser.</b> Use <b>Sign In Directly on This Kindle</b> below.');
+    return;
+  }
+  const url=MQTT_BROKERS[pairBrokerIdx%MQTT_BROKERS.length];
+  let connected=false;
+  let ws;
+  try{ws=new WebSocket(url,'mqtt');}catch(e){
+    pairBrokerIdx++;
+    if(pairBrokerIdx<MQTT_BROKERS.length)setTimeout(startPairSocket,400);
+    return;
+  }
+  ws.binaryType='arraybuffer';
+  pairSock=ws;
+
+  pairIdleTimer=setTimeout(function(){
+    stopPairSocket();
+    setPairStatus('<b>Auto-listen paused to save battery.</b> Tap <b>Check Now</b> once authorized on your phone.');
+  },300000);
+
+  ws.onopen=function(){
+    ws.send(mqttConnectPkt('klp_k_'+randStr(8)));
+  };
+  ws.onmessage=function(ev){
+    const u8=new Uint8Array(ev.data);
+    if(!u8.length)return;
+    const type=u8[0]&0xF0;
+    if(type===0x20&&u8[3]===0){
+      connected=true;
+      ws.send(mqttSubPkt(pairTopic(pairCode)));
+      setPairStatus('<b>Waiting for authorization...</b> (You will stay signed in on this Kindle once approved.)');
+      pairPing=setInterval(function(){
+        if(pairSock&&pairSock.readyState===1)pairSock.send(new Uint8Array([0xC0,0x00]));
+      },25000);
+    }else if(type===0x30){
+      const msg=mqttParsePublish(u8);
+      if(msg&&msg.trim().length>10){
+        const tok=msg.trim();
+        try{ws.send(mqttPubPkt(pairTopic(pairCode),'',true,false));}catch(e){}
+        token=tok;
+        localStorage.setItem('li_tok',token);
+        setTimeout(function(){stopPairSocket();startApp();},120);
+      }
+    }
+  };
+  ws.onerror=function(){};
+  ws.onclose=function(){
+    if(token||document.hidden)return;
+    if(!connected){
+      pairBrokerIdx++;
+      if(pairBrokerIdx<MQTT_BROKERS.length*2){
+        setTimeout(startPairSocket,600);
+      }else{
+        setPairStatus('<b>Could not reach pairing relay.</b> Tap <b>Check Now</b>, or use <b>Sign In Directly on This Kindle</b> below.');
+      }
+    }else{
+      setTimeout(startPairSocket,1500);
+    }
+  };
+}
+
+function publishTokenViaMqtt(code,tok){
+  return new Promise(function(resolve){
+    if(!window.WebSocket){resolve(false);return;}
+    let idx=0,settled=false;
+    function tryNext(){
+      if(settled)return;
+      if(idx>=MQTT_BROKERS.length){settled=true;resolve(false);return;}
+      const url=MQTT_BROKERS[idx++];
+      let ws,doneThis=false;
+      const timer=setTimeout(function(){
+        if(doneThis)return;doneThis=true;
+        try{ws.close();}catch(e){}
+        tryNext();
+      },4500);
+      try{ws=new WebSocket(url,'mqtt');}catch(e){clearTimeout(timer);tryNext();return;}
+      ws.binaryType='arraybuffer';
+      ws.onopen=function(){ws.send(mqttConnectPkt('klp_p_'+randStr(8)));};
+      ws.onmessage=function(ev){
+        const u8=new Uint8Array(ev.data);
+        if(!u8.length)return;
+        const type=u8[0]&0xF0;
+        if(type===0x20&&u8[3]===0){
+          ws.send(mqttPubPkt(pairTopic(code),tok,true,true));
+        }else if(type===0x40){
+          clearTimeout(timer);doneThis=true;settled=true;
+          try{ws.close();}catch(e){}
+          resolve(true);
+        }
+      };
+      ws.onerror=function(){};
+      ws.onclose=function(){
+        if(!doneThis&&!settled){clearTimeout(timer);doneThis=true;tryNext();}
+      };
+    }
+    tryNext();
+  });
+}
+
+function manualPairCheck(){
+  pairBrokerIdx=0;
+  setPairStatus('<b>Checking authorization...</b>');
+  startPairSocket();
+}
+function startDirectKindleLogin(){
+  stopPairSocket();
+  sessionStorage.removeItem('li_pair_target');
+  startLichessOAuth();
 }
 document.addEventListener('visibilitychange',function(){
-  if(pairCode&&!token){if(document.hidden)stopPairPolling();else if(pairPolls<=60)startPairPolling();}
+  if(pairCode&&!token){if(document.hidden)stopPairSocket();else startPairSocket();}
 });
 
 async function init(){
@@ -222,13 +445,18 @@ async function init(){
   if(code!==null&&state!==null){hideBoot();document.getElementById('authDevice').style.display='block';document.getElementById('oauthBtn').style.display='none';document.getElementById('authMsg').textContent='Completing Lichess login & sending to Kindle...';await finishLichessOAuth(code,state);return;}
   if(pair!==null){hideBoot();sessionStorage.setItem('li_pair_target',pair.replace(/[^a-z0-9]/gi,''));document.getElementById('authDevice').style.display='block';return;}
   if(token){startApp();return;}
-  hideBoot();document.getElementById('setup').style.display='block';pairCode=randStr(8);const link=baseUrl()+'?pair='+pairCode;
+  hideBoot();
+  document.getElementById('setup').style.display='block';
+  pairCode=sessionStorage.getItem('li_k_pair')||'';
+  if(!pairCode){pairCode=randStr(12);try{sessionStorage.setItem('li_k_pair',pairCode);}catch(e){}}
+  const link=baseUrl()+'?pair='+pairCode;
   document.getElementById('pairUrl').textContent=link;
   document.getElementById('qrWrap').innerHTML=`<img alt="QR" width="160" height="160" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(link)}">`;
-  startPairPolling();
+  startPairSocket();
 }
 function startApp(){
-  stopPairPolling();hideBoot();
+  stopPairSocket();hideBoot();
+  try{sessionStorage.removeItem('li_k_pair');}catch(e){}
   document.getElementById('setup').style.display='none';
   document.getElementById('app').style.display='block';
   sizeBoard();initBoardDOM();
@@ -242,21 +470,60 @@ function startApp(){
   setTimeout(function(){refreshElo(false);},2000);
 }
 async function sha256Base64Url(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return btoa(String.fromCharCode.apply(null,new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
-async function startLichessOAuth(){const v=randStr(64),s=randStr(16),c=await sha256Base64Url(v);sessionStorage.setItem('pkce_v',v);sessionStorage.setItem('pkce_s',s);location.href='https://lichess.org/oauth?response_type=code&client_id=kindle-lichess-puzzles&redirect_uri='+encodeURIComponent(baseUrl())+'&scope='+encodeURIComponent('puzzle:read puzzle:write')+'&code_challenge_method=S256&code_challenge='+c+'&state='+s;}
+async function startLichessOAuth(){
+  if(!window.crypto||!crypto.subtle){
+    alert('This browser does not support WebCrypto PKCE. Please scan the QR code on your phone or enter a token manually.');
+    return;
+  }
+  const v=randStr(64),s=randStr(16),c=await sha256Base64Url(v);
+  sessionStorage.setItem('pkce_v',v);sessionStorage.setItem('pkce_s',s);
+  location.href='https://lichess.org/oauth?response_type=code&client_id=kindle-lichess-puzzles&redirect_uri='+encodeURIComponent(baseUrl())+'&scope='+encodeURIComponent('puzzle:read puzzle:write')+'&code_challenge_method=S256&code_challenge='+c+'&state='+s;
+}
 async function finishLichessOAuth(code,state){
   const ss=sessionStorage.getItem('pkce_s'),v=sessionStorage.getItem('pkce_v'),tp=sessionStorage.getItem('li_pair_target'),m=document.getElementById('authMsg');
-  if(!v||state!==ss){m.textContent='Session mismatch. Reopen link from Kindle.';return;}
+  if(!v||state!==ss){m.textContent='Session mismatch. Reopen the QR link from your Kindle and try again.';return;}
+  let accessToken='';
   try{
-    const res=await fetch('https://lichess.org/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=authorization_code&code='+encodeURIComponent(code)+'&code_verifier='+encodeURIComponent(v)+'&redirect_uri='+encodeURIComponent(baseUrl())+'&client_id=kindle-lichess-puzzles'});
+    const res=await fetch('https://lichess.org/api/token',{
+      method:'POST',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:'grant_type=authorization_code&code='+encodeURIComponent(code)+'&code_verifier='+encodeURIComponent(v)+'&redirect_uri='+encodeURIComponent(baseUrl())+'&client_id=kindle-lichess-puzzles'
+    });
     if(!res.ok)throw new Error('HTTP '+res.status);
     const d=await res.json();
-    if(tp){const p=await fetch('https://ntfy.sh/kindle_lichess_'+tp,{method:'POST',body:d.access_token});if(!p.ok)throw new Error('Relay failed');m.innerHTML='<b>Success!</b> Kindle signed in. You can close this tab.';}
-    else{localStorage.setItem('li_tok',d.access_token);location.href=baseUrl();}
-  }catch(e){m.textContent='Error: '+e.message;}
+    if(!d||!d.access_token)throw new Error('Missing access_token');
+    accessToken=d.access_token;
+  }catch(e){
+    m.textContent='Lichess login failed: '+e.message;
+    return;
+  }
+
+  if(!tp){
+    localStorage.setItem('li_tok',accessToken);
+    location.href=baseUrl();
+    return;
+  }
+
+  try{history.replaceState(null,'',baseUrl()+'?pair='+encodeURIComponent(tp));}catch(e){}
+
+  m.textContent='Sending login to your Kindle...';
+  const ok=await publishTokenViaMqtt(tp,accessToken);
+  if(ok){
+    m.innerHTML='<b>Success!</b> Kindle signed in (tap <b>Check Now</b> on your Kindle if it was asleep). You can close this tab.<details style="margin-top:10px"><summary>Kindle on restricted Wi-Fi? Show manual token</summary><p style="font-size:13px;margin-top:6px">Tap <i>Or enter API token manually</i> on Kindle and enter:</p><div class="url-box">'+accessToken+'</div></details>';
+  }else{
+    m.innerHTML='<b>Authorized with Lichess!</b> Live relay was blocked on this network. Enter this token under <b>Or enter API token manually</b> on your Kindle:<div class="url-box">'+accessToken+'</div>';
+  }
 }
-async function checkPairOnce(){if(!pairCode||token)return;try{const res=await fetch(`https://ntfy.sh/kindle_lichess_${pairCode}/json?poll=1&since=10m`);if(!res.ok)return;const lines=(await res.text()).trim().split('\n');for(let i=0;i<lines.length;i++){if(!lines[i])continue;const e=JSON.parse(lines[i]);if(e.event==='message'&&e.message&&e.message.trim().length>10){token=e.message.trim();localStorage.setItem('li_tok',token);stopPairPolling();startApp();return;}}}catch(e){}}
-function saveManualToken(){const v=document.getElementById('tokenInput').value.trim();if(!v)return;token=v;localStorage.setItem('li_tok',token);stopPairPolling();startApp();}
-function logout(){localStorage.removeItem('li_tok');localStorage.removeItem('li_elo');clearPuzzleState();token='';userElo=null;location.href=baseUrl();}
+function saveManualToken(){const v=document.getElementById('tokenInput').value.trim();if(!v)return;token=v;localStorage.setItem('li_tok',token);stopPairSocket();startApp();}
+function confirmLogout(){
+  if(!confirm('Sign out of Lichess on this Kindle?'))return;
+  stopPairSocket();
+  localStorage.removeItem('li_tok');
+  localStorage.removeItem('li_elo');
+  clearPuzzleState();
+  token='';userElo=null;
+  location.href=baseUrl();
+}
 
 function parseFEN(fen){
   const pts=fen.split(' '),b=new Array(8),rows=pts[0].split('/');
@@ -457,13 +724,17 @@ function setStatus(m){document.getElementById('status').textContent=m;}
 function updateMeta(){
   if(!puzzle)return;
   const startTurn=timeline[puzStartIdx]?timeline[puzStartIdx].fen.split(' ')[1]:pos.turn;
+  const thEl=document.getElementById('theme'),dfEl=document.getElementById('diff');
+  const thTxt=thEl.options[thEl.selectedIndex]?thEl.options[thEl.selectedIndex].text:'Mix';
+  const dfTxt=dfEl.options[dfEl.selectedIndex]?dfEl.options[dfEl.selectedIndex].text:'Normal';
   let t=`#${puzzle.id} (${puzzle.rating}) | ${startTurn==='w'?'White':'Black'}`;
+  if(thEl.value!=='mix'||dfEl.value!=='normal')t+=` | ${thEl.value==='mix'?'Mix':thTxt} · ${dfTxt}`;
   if(showTags&&puzzle.themes&&puzzle.themes.length)t+=' | '+puzzle.themes.slice(0,3).join(', ');
   document.getElementById('meta').textContent=t;
 }
 function toggleTags(){showTags=!showTags;localStorage.setItem('li_tags',showTags?'1':'0');document.getElementById('tagsBtn').textContent='Tags: '+(showTags?'On':'Off');updateMeta();}
 function toggleRated(){ratedMode=!ratedMode;localStorage.setItem('li_rated',ratedMode?'1':'0');document.getElementById('ratedBtn').textContent='Rated: '+(ratedMode?'On':'Off');setStatus(ratedMode?'Rated mode ON.':'Rated mode OFF (Elo locked).');savePuzzleState();}
-function onFilterChange(){saveFilters();clearPuzzleState();setCache([]);loadPuzzle();}
+function onFilterChange(){saveFilters();clearPuzzleState();setCache([]);toggleOptions(true);loadPuzzle();}
 
 async function refreshElo(sd){
   try{
@@ -500,6 +771,7 @@ function initBoardDOM(){
   const tds=tbl.getElementsByTagName('td');
   for(let i=0;i<64;i++)cells[i]=tds[i];
   tbl.onclick=function(e){
+    if(optsOpen)toggleOptions(true);
     let el=e.target;
     while(el&&el.tagName!=='TD'&&el!==tbl)el=el.parentNode;
     if(!el||el.tagName!=='TD')return;
@@ -596,7 +868,7 @@ function tap(sq){
       document.getElementById('nextBtn').style.display='inline-block';
       render();
       if(failed)setStatus('Solved (with retry).');
-      else if(stepUsed)setStatus('Completed via Step Answer (unrated).');
+      else if(stepUsed)setStatus('Completed via Step (unrated).');
       else if(hintUsed)setStatus('Solved (unrated - hint used).');
       else if(!ratedMode)setStatus('Solved (unrated mode).');
       else setStatus('Solved! Updating Elo...');
@@ -611,11 +883,11 @@ function tap(sq){
   }else{
     if(!failed){
       failed=true;const penalize=ratedMode&&!hintUsed&&!stepUsed;
-      setStatus(penalize?'Wrong move! Elo dropped. Retry or use Step Answer.':'Wrong move (unrated). Retry or use Step Answer.');
+      setStatus(penalize?'Wrong move! Elo dropped. Retry or tap Step.':'Wrong move (unrated). Retry or tap Step.');
       savePuzzleState();
       recordResult(puzzle.id,false,penalize);
     }else{
-      setStatus('Wrong move. Retry or use Step Answer.');
+      setStatus('Wrong move. Retry or tap Step.');
       savePuzzleState();
     }
     render();
@@ -623,6 +895,7 @@ function tap(sq){
 }
 
 function hint(){
+  if(optsOpen)toggleOptions(true);
   if(!puzzle||step>=puzzle.solution.length)return;
   if(viewIdx!==activeIdx())syncActivePos();
   if(!hintUsed&&!stepUsed&&!failed)recordResult(puzzle.id,false,false);
@@ -631,6 +904,7 @@ function hint(){
   savePuzzleState();
 }
 function stepSolution(){
+  if(optsOpen)toggleOptions(true);
   if(!puzzle||step>=puzzle.solution.length)return;
   if(viewIdx!==activeIdx())syncActivePos();
   if(!stepUsed&&!hintUsed&&!failed)recordResult(puzzle.id,false,false);
@@ -733,6 +1007,7 @@ function extractPuzzle(item,forCache){
 }
 
 async function loadPuzzle(){
+  if(optsOpen)toggleOptions(true);
   if(isBusy)return;sel=null;lastMove=null;step=0;failed=false;hintUsed=false;stepUsed=false;
   document.getElementById('stepBtn').style.display='inline-block';
   document.getElementById('nextBtn').style.display='none';
