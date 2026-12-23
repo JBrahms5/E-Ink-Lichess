@@ -8,14 +8,32 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;background:#fff;color:#000;font-family:sans-serif;text-align:center}
 body{padding:4px}
-.nav{width:100%;border-collapse:collapse;border-bottom:2px solid #000;margin-bottom:2px;font-size:14px;font-weight:bold}
-.nav td{border:none;padding:1px 4px 3px 4px;width:33.3%}
-.nav a{color:#000;text-decoration:none;border:2px solid #000;padding:2px 8px;display:inline-block}
-#clkBar{display:none;width:100%;border-collapse:collapse;margin:2px auto;font-family:monospace;font-size:15px;font-weight:bold}
-#clkBar td{border:2px solid #000;padding:3px 6px;width:50%}
+
+/* Top Navigation Bar - Tall touch targets matching index.html */
+.nav-tbl{width:100%;border-collapse:collapse;border-bottom:2px solid #000;margin-bottom:4px;font-size:14px;font-weight:bold}
+.nav-tbl td{border:none;padding:2px 2px 5px 2px;width:33.3%;vertical-align:middle}
+.nav-btn{color:#000;background:#fff;text-decoration:none;border:2px solid #000;padding:6px 10px;font-size:13px;font-weight:bold;display:inline-block;cursor:pointer}
+.nav-btn:active{background:#000;color:#fff}
+
+button,select{
+  background:#fff;
+  color:#000;
+  border:2px solid #000;
+  padding:8px 10px;
+  font-size:14px;
+  font-weight:bold;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+button:active{background:#000;color:#fff}
+
+#clkBar{display:none;border-collapse:collapse;margin:2px auto 4px auto;font-family:monospace;font-size:15px;font-weight:bold}
+#clkBar td{border:2px solid #000;padding:5px 6px;width:50%}
 .clkAct{background:#000;color:#fff}
-#status{font-size:14px;font-weight:bold;margin:2px 0;min-height:18px}
-#movesBar{font-size:12px;font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96%;margin:0 auto 3px auto;min-height:15px}
+
+#status{font-size:15px;font-weight:bold;margin:2px 0;min-height:20px}
+#movesBar{font-size:12px;font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 auto 4px auto;min-height:15px}
+
 #board{border-collapse:collapse;margin:0 auto;border:2px solid #000;table-layout:fixed}
 #board td{padding:0;text-align:center;vertical-align:middle;border:1px solid #888;user-select:none;cursor:pointer;overflow:hidden}
 #board td svg{display:block;margin:0 auto;pointer-events:none}
@@ -27,68 +45,119 @@ body{padding:4px}
 .chk{background:#777777}
 .dot::after{content:'';display:block;width:10px;height:10px;border-radius:50%;background:#000;margin:0 auto}
 .cap{outline:4px solid #000;outline-offset:-4px}
-.controls { margin-top: 2px; line-height: 1.1; }
-button, select {
-  background: #fff;
-  color: #000;
-  border: 1.5px solid #000;
-  padding: 3px 5px;
-  font-size: 12px;
-  font-weight: bold;
-  cursor: pointer;
-  margin: 1px;
-  touch-action: manipulation;
-}
-.scrub {
-  min-width: 54px;
-  padding-left: 16px;
-  padding-right: 16px;
-  font-size: 15px;
-}
-button:active{background:#000;color:#fff}
-.modal{display:none;margin:6px auto;max-width:420px;border:2px solid #000;padding:10px;background:#fff;text-align:left}
+
+/* Streamlined Primary Action Bar matched to board width */
+.action-bar{margin:6px auto 0 auto;border-collapse:collapse;table-layout:fixed}
+.action-bar td{padding:0 2px}
+.action-bar td:first-child{padding-left:0}
+.action-bar td:last-child{padding-right:0}
+.act-btn{width:100%;height:44px;font-size:15px;padding:0 4px}
+.scrub-btn{font-size:18px}
+.inv-btn{background:#000;color:#fff}
+
+/* Clean Full-Size Options Drawer */
+#optPanel{display:none;margin:8px auto;padding:10px;border:2px solid #000;background:#fff;text-align:left}
+.opt-hdr{display:table;width:100%;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px}
+.opt-hdr span{display:table-cell;font-size:15px;font-weight:bold;vertical-align:middle}
+.opt-hdr div{display:table-cell;text-align:right;vertical-align:middle}
+.opt-grid{width:100%;border-collapse:collapse}
+.opt-grid td{padding:4px 3px;width:50%;vertical-align:middle}
+.opt-lbl{font-size:12px;font-weight:bold;display:block;margin-bottom:2px}
+.opt-ctrl{width:100%;height:40px;font-size:14px}
+
+/* Modals (Promotion & Lichess Export) */
+.modal{display:none;margin:6px auto;border:2px solid #000;padding:10px;background:#fff;text-align:left}
 .modal p{font-size:14px;margin-bottom:6px}
-.modal input{width:100%;padding:6px;font-size:14px;border:2px solid #000;margin-bottom:6px}
+.modal input{width:100%;padding:8px;font-size:14px;border:2px solid #000;margin-bottom:6px}
+.prom-grid{width:100%;border-collapse:collapse}
+.prom-grid td{padding:2px;width:25%}
+.prom-btn{width:100%;height:42px;font-size:14px;padding:0 2px}
 </style>
 </head>
 <body>
-<table class="nav"><tr><td style="text-align:left"><a href="index.html">&larr; Puzzles</a></td><td style="text-align:center">Over the Board</td><td style="text-align:right"><span id="acctLabel">Lichess: Off</span></td></tr></table>
-<table id="clkBar"><tr><td id="wClk">W: --:--</td><td id="bClk">B: --:--</td></tr></table>
-<div id="status">White to move</div>
-<div id="movesBar">Start of game</div>
-<table id="board"></table>
-<div class="controls">
-  <div>
-    <button class="scrub" onclick="scrub(-1)">&lt;</button>
-    <button class="scrub" onclick="scrub(1)">&gt;</button>
-    <button onclick="undoMove()">Undo</button>
-    <select id="tcSel" onchange="setTC()">
-      <option value="none" selected>No Clock</option>
-      <option value="180+2">3+2</option>
-      <option value="300+3">5+3</option>
-      <option value="600+0">10+0</option>
-      <option value="900+10">15+10</option>
-      <option value="1800+0">30+0</option>
-    </select>
-    <button id="pauseBtn" style="display:none" onclick="togglePause()">Pause</button>
+<table class="nav-tbl">
+  <tr>
+    <td style="text-align:left"><a class="nav-btn" href="index.html">&larr; Puzzles</a></td>
+    <td style="text-align:center"><button id="menuBtn" class="nav-btn" onclick="toggleOptions()">Options &#9662;</button></td>
+    <td style="text-align:right"><span id="acctLabel" style="font-size:13px">Lichess: Off</span></td>
+  </tr>
+</table>
+
+<div id="optPanel">
+  <div class="opt-hdr">
+    <span>OTB Options</span>
+    <div><button style="padding:4px 10px;font-size:13px" onclick="toggleOptions(true)">Done</button></div>
   </div>
-  <div>
-    <button id="pieceBtn" onclick="togglePieces()">Pieces: Lichess</button>
-    <button id="faceBtn" onclick="toggleFaceTurn()">Face Turn: On</button>
-    <button onclick="flipBoard()">Flip</button>
-    <button onclick="confirmNewGame()">New</button>
-    <button onclick="openSaveModal()">Save</button>
-  </div>
+  <table class="opt-grid">
+    <tr>
+      <td colspan="2">
+        <span class="opt-lbl">Chess Clock / Time Control</span>
+        <select id="tcSel" class="opt-ctrl" onchange="setTC()">
+          <option value="none" selected>No Clock</option>
+          <option value="180+2">3 + 2 (Blitz)</option>
+          <option value="300+3">5 + 3 (Blitz)</option>
+          <option value="600+0">10 + 0 (Rapid)</option>
+          <option value="900+10">15 + 10 (Rapid)</option>
+          <option value="1800+0">30 + 0 (Classical)</option>
+        </select>
+      </td>
+    </tr>
+    <tr>
+      <td><button id="pieceBtn" class="opt-ctrl" onclick="togglePieces()">Pieces: Lichess</button></td>
+      <td><button id="faceBtn" class="opt-ctrl" onclick="toggleFaceTurn()">Face Turn: On</button></td>
+    </tr>
+    <tr>
+      <td><button class="opt-ctrl" onclick="flipBoard();toggleOptions(true)">Flip Board</button></td>
+      <td><button class="opt-ctrl" onclick="openSaveModal()">Save to Lichess</button></td>
+    </tr>
+    <tr>
+      <td colspan="2"><button class="opt-ctrl" onclick="confirmNewGame()">Start New Game</button></td>
+    </tr>
+  </table>
 </div>
-<div id="promModal" class="modal"><p><b>Promotion:</b></p><button onclick="finishPromotion('q')">Queen</button><button onclick="finishPromotion('r')">Rook</button><button onclick="finishPromotion('b')">Bishop</button><button onclick="finishPromotion('n')">Knight</button></div>
+
 <div id="saveModal" class="modal">
   <p><b>Export to Lichess History:</b></p>
   <input type="text" id="wName" placeholder="White player (optional)">
   <input type="text" id="bName" placeholder="Black player (optional)">
   <p id="saveMsg" style="font-size:13px"></p>
-  <button onclick="exportToLichess()">Upload Game</button>
-  <button onclick="closeSaveModal()">Close</button>
+  <table class="opt-grid">
+    <tr>
+      <td><button class="opt-ctrl inv-btn" onclick="exportToLichess()">Upload Game</button></td>
+      <td><button class="opt-ctrl" onclick="closeSaveModal()">Close</button></td>
+    </tr>
+  </table>
 </div>
+
+<div id="promModal" class="modal">
+  <p><b>Choose Promotion Piece:</b></p>
+  <table class="prom-grid">
+    <tr>
+      <td><button class="prom-btn" onclick="finishPromotion('q')">Queen</button></td>
+      <td><button class="prom-btn" onclick="finishPromotion('r')">Rook</button></td>
+      <td><button class="prom-btn" onclick="finishPromotion('b')">Bishop</button></td>
+      <td><button class="prom-btn" onclick="finishPromotion('n')">Knight</button></td>
+    </tr>
+  </table>
+</div>
+
+<table id="clkBar"><tr><td id="wClk">White: --:--</td><td id="bClk">Black: --:--</td></tr></table>
+<div id="status">White to move</div>
+<div id="movesBar">Start of game</div>
+<table id="board"></table>
+
+<table id="actionBar" class="action-bar">
+  <tr>
+    <td style="width:20%"><button class="act-btn scrub-btn" onclick="scrub(-1)">&lt;</button></td>
+    <td style="width:20%"><button class="act-btn scrub-btn" onclick="scrub(1)">&gt;</button></td>
+    <td style="width:28%"><button class="act-btn" onclick="undoMove()">Undo</button></td>
+    <td style="width:32%">
+      <button id="flipQuickBtn" class="act-btn" onclick="flipBoard()">Flip</button>
+      <button id="pauseBtn" class="act-btn" style="display:none" onclick="togglePause()">Pause</button>
+    </td>
+  </tr>
+</table>
+
 <div id="svgDefs" style="width:0;height:0;overflow:hidden;position:absolute"></div>
 <script>
 const SVG_LICHESS={
@@ -128,31 +197,44 @@ const Q_DIRS=[[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
 const PROM_PCS=['q','r','b','n'];
 
 let token=localStorage.getItem('li_tok')||'',pieceSet=localStorage.getItem('otb_pieces')||'lichess',faceTurn=localStorage.getItem('otb_face')!=='0';
-let pos=null,history=[],sans=[],lastMoves=[],flip=false,sel=null,legalMoves=[],pendingProm=null,gameResult='*',viewIdx=0,sqPx=0,pcPx=0,curCheckSq=null;
+let pos=null,history=[],sans=[],lastMoves=[],flip=false,sel=null,legalMoves=[],pendingProm=null,gameResult='*',viewIdx=0,sqPx=0,pcPx=0,curCheckSq=null,optsOpen=false,lastExtra=0;
 let tc='none',wMs=0,bMs=0,incMs=0,clkRunning=false,clkPaused=false,lastTick=0,clkTimer=null,flagSide=null,clkVisible=false;
 
 function sizeBoard(){
   const vw=document.documentElement.clientWidth||window.innerWidth||480;
   const vh=document.documentElement.clientHeight||window.innerHeight||680;
-  const extra=tc==='none'?125:155;
+  const extra=tc==='none'?140:174;
   const maxB=Math.min(Math.max(260,vw-12),Math.max(260,vh-extra));
   const newSq=Math.floor(maxB/8),newPc=Math.floor(newSq*0.9);
-  if(newSq===sqPx&&document.getElementById('dynStyle'))return;
-  sqPx=newSq;pcPx=newPc;
+  if(newSq===sqPx&&extra===lastExtra&&document.getElementById('dynStyle'))return;
+  sqPx=newSq;pcPx=newPc;lastExtra=extra;
+  const bw=sqPx*8;
   let st=document.getElementById('dynStyle');
   if(!st){st=document.createElement('style');st.id='dynStyle';document.head.appendChild(st);}
-  st.textContent=`#board{width:${sqPx*8}px;height:${sqPx*8}px}#board td{width:${sqPx}px;height:${sqPx}px}#board td svg{width:${pcPx}px;height:${pcPx}px}`;
+  st.textContent=`#board{width:${bw}px;height:${bw}px}#board td{width:${sqPx}px;height:${sqPx}px}#board td svg{width:${pcPx}px;height:${pcPx}px}#actionBar,#optPanel,#clkBar,#movesBar,.modal{width:${bw}px}`;
 }
 window.onresize=sizeBoard;
 
+function toggleOptions(forceClose){
+  optsOpen=(typeof forceClose==='boolean')?!forceClose:!optsOpen;
+  document.getElementById('optPanel').style.display=optsOpen?'block':'none';
+  document.getElementById('menuBtn').innerHTML=optsOpen?'Options &#9652;':'Options &#9662;';
+}
+
 function fmtMs(ms){const s=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(s/60),r=s%60;return m+':'+(r<10?'0':'')+r;}
 function renderClocks(){
-  const bar=document.getElementById('clkBar'),pb=document.getElementById('pauseBtn');
+  const bar=document.getElementById('clkBar'),pb=document.getElementById('pauseBtn'),fb=document.getElementById('flipQuickBtn');
   if(tc==='none'){
-    if(clkVisible){bar.style.display='none';pb.style.display='none';clkVisible=false;sizeBoard();}
+    if(clkVisible){
+      bar.style.display='none';pb.style.display='none';fb.style.display='inline-block';
+      clkVisible=false;sizeBoard();
+    }
     return;
   }
-  if(!clkVisible){bar.style.display='table';pb.style.display='inline-block';clkVisible=true;sizeBoard();}
+  if(!clkVisible){
+    bar.style.display='table';pb.style.display='inline-block';fb.style.display='none';
+    clkVisible=true;sizeBoard();
+  }
   pb.textContent=clkPaused?'Resume':'Pause';
   const wc=document.getElementById('wClk'),bc=document.getElementById('bClk');
   const wTxt='White: '+fmtMs(wMs),bTxt='Black: '+fmtMs(bMs);
@@ -185,9 +267,10 @@ function scheduleClockTick(){
 function setTC(){
   const v=document.getElementById('tcSel').value;
   if(sans.length>0&&!confirm('Changing time control starts a new game. Continue?')){document.getElementById('tcSel').value=tc;return;}
-  tc=v;resetGame();
+  tc=v;toggleOptions(true);resetGame();
 }
 function togglePause(){
+  if(optsOpen)toggleOptions(true);
   if(tc==='none'||flagSide||gameResult!=='*')return;
   if(!clkPaused){syncElapsed();clkPaused=true;stopClockTimer();}
   else{clkPaused=false;if(sans.length>0){clkRunning=true;lastTick=Date.now();scheduleClockTick();}}
@@ -358,17 +441,25 @@ function resetGame(){
   stopClockTimer();
   pos=parseFEN(START_FEN);history=[START_FEN];sans=[];lastMoves=[null];
   flip=false;sel=null;pendingProm=null;gameResult='*';viewIdx=0;flagSide=null;clkRunning=false;clkPaused=false;lastTick=0;
+  document.getElementById('promModal').style.display='none';
+  closeSaveModal();
   if(tc!=='none'){const pts=tc.split('+');wMs=parseInt(pts[0],10)*1000;bMs=wMs;incMs=parseInt(pts[1]||'0',10)*1000;}
   else{wMs=0;bMs=0;incMs=0;}
   legalMoves=genLegalMoves(pos);
   sizeBoard();renderClocks();saveState();updateAll();
 }
-function confirmNewGame(){if(sans.length===0||confirm('Start a new Over-the-Board game?'))resetGame();}
+function confirmNewGame(){
+  if(sans.length===0||confirm('Start a new Over-the-Board game?')){
+    toggleOptions(true);
+    resetGame();
+  }
+}
 function togglePieces(){pieceSet=(pieceSet==='montreal')?'lichess':'montreal';localStorage.setItem('otb_pieces',pieceSet);document.getElementById('pieceBtn').textContent='Pieces: '+(pieceSet==='montreal'?'Montreal':'Lichess');render(curCheckSq);}
 function toggleFaceTurn(){faceTurn=!faceTurn;localStorage.setItem('otb_face',faceTurn?'1':'0');document.getElementById('faceBtn').textContent='Face Turn: '+(faceTurn?'On':'Off');render(curCheckSq);}
 function flipBoard(){flip=!flip;saveState();render(curCheckSq);}
 
 function scrub(delta){
+  if(optsOpen)toggleOptions(true);
   const maxIdx=history.length-1,next=viewIdx+delta;
   if(next<0||next>maxIdx)return;
   viewIdx=next;sel=null;pendingProm=null;
@@ -378,6 +469,7 @@ function scrub(delta){
   saveState();updateAll();
 }
 function undoMove(){
+  if(optsOpen)toggleOptions(true);
   if(history.length<=1)return;
   if(viewIdx<history.length-1){history=history.slice(0,viewIdx+1);sans=sans.slice(0,viewIdx);lastMoves=lastMoves.slice(0,viewIdx+1);}
   history.pop();sans.pop();lastMoves.pop();
@@ -433,6 +525,7 @@ function initBoardDOM(){
   const tds=tbl.getElementsByTagName('td');
   for(let i=0;i<64;i++)cells[i]=tds[i];
   tbl.onclick=function(e){
+    if(optsOpen)toggleOptions(true);
     let el=e.target;
     while(el&&el.tagName!=='TD'&&el!==tbl)el=el.parentNode;
     if(!el||el.tagName!=='TD')return;
@@ -536,6 +629,7 @@ function buildPGN(){
   return hdr+body.trim();
 }
 function openSaveModal(){
+  toggleOptions(true);
   if(!sans.length){document.getElementById('status').textContent='Make at least one move first.';return;}
   document.getElementById('saveMsg').textContent=token?'Uploads directly to your Lichess Imported Games.':'Not signed in - open Puzzles first to link Lichess.';
   document.getElementById('saveModal').style.display='block';
